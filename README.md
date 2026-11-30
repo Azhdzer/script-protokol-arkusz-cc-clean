@@ -148,20 +148,20 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `analizuj_excele.py` | 1950 | 57 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 101 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1311 | 57 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 765 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `cc_config.py` | 776 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
 | `cc_widgets.py` | 1391 | 79 | elementy interfejsu panelu (app_gui.py). |
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
-| `generuj_arkusze.py` | 5315 | 163 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 4953 | 151 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
+| `generuj_obserwacje.py` | 5011 | 152 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
-| `generuj_swiadectwa.py` | 369 | 15 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
+| `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
-| `pz_dane.py` | 1626 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
+| `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 972 testów | 53 plików `test_*.py` (unittest) |
+| `testy/` | — | 1003 testów | 56 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -223,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**972 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1003 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -291,6 +291,15 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: okno nie na początku ucieczki komory** (zlecenie 243, 12.11, 25 °C / 94 %): komora traciła
+  stabilność o 14:10, a nastawa zmieniała się o 14:28 — odstęp od zmiany nastawy tego nie widział, a rozrzuty
+  15-minutowe patrzą tylko wstecz, więc 14:06–14:10 mieściło się w kryterium (przyrządy już rosły: 95,5 → 97,2 %).
+  Okno ocenia się teraz RAZEM z 7 min po nim (`OBS_SPOKOJ_PO`): kryterium musi być wtedy cały czas spełnione,
+  a oceną jest najgorszy rozrzut (K do progu i L do 0,1 °C, w % kryterium). Z okien do 50 %
+  (`OBS_SPOKOJNE_OKNO`) brane jest NAJPÓŹNIEJSZE; gdy takich nie ma — najpóźniejsze najwyżej o 20 %
+  (`OBS_ZAPAS_STAB`) gorsze od najlepszego. 243: 13:59–14:03 i (20/94) 08:36–08:40. Log: `[Stabilnosc]`.
+  `NaN` w TXT (zerwany kanał) = brak danych — wcześniej przechodził kryterium i przerywał krok.
+  Testy: [`testy/test_spokoj_po_oknie.py`](testy/test_spokoj_po_oknie.py), `testy/test_zapas_kryterium.py`.
 - **Przetwornik: skalowanie `t: (-30 ÷ 80) °C    4mA - 20mA`** (zlecenie 252): zakres wyjścia rozpoznawany
   po jednostce mA/V (także przy obu liczbach) i w dowolnej kolejności — wcześniej zostawało 0 ÷ 5 i −40 ÷ 60
   z szablonu, a *Wyniki* pokazywały ~185 °C zamiast 20 °C. Multimetr wyjścia, gdy nie ma go w tabeli panelu
@@ -398,7 +407,8 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
   (jak ręcznie), a nie za nią. Excel sam rozciąga scalone nagłówki „Wskazania” / „Przyrządy wzorcowane”
   (wiersze 8–9), obszar wydruku i podział strony (niebieska linia); ostatnia para z grubą ramką zostaje na końcu,
   wypełnienie do dołu obszaru wydruku jak w szablonie. Wcześniej wszystko kończyło się na 10. parze.
-- **Zapas ponad najlepsze okno** (`OBS_ZAPAS_KRYT`, domyślnie 0,05): z okien spełniających kryterium, których
+- **Zapas ponad najlepsze okno** (dawne `OBS_ZAPAS_KRYT`; dziś `OBS_SPOKOJNE_OKNO` i `OBS_ZAPAS_STAB`, patrz
+  wyżej): z okien spełniających kryterium, których
   średni rozrzut (K, dla punktu temperatury L) jest najwyżej o zapas większy od najlepszego, brane jest
   NAJPÓŹNIEJSZE — przyrząd ma więcej czasu, by dojść do nastaw. Najlepsze okno zostaje jasno zaznaczone
   (bez pogrubienia, nie do protokołu) z dopiskiem „Alternatywa…”. Zlecenie 232, 37 °C / 65 %: 13:53–13:57

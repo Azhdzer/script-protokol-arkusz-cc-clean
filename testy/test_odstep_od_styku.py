@@ -73,8 +73,9 @@ class TestOdstepOdZmianyNastawy(unittest.TestCase):
 
     def test_lepszy_rozrzut_wygrywa_mimo_odstepu(self):
         """Odstep ogranicza tylko koniec okna — nadal szukamy najmniejszego rozrzutu."""
-        dane, valid = punkt(30, score=0.5)
-        dane = [(t, tz, rh, 0.01 if 5 <= i <= 9 else k, l)
+        dane, valid = punkt(40, score=0.9)
+        # Spokoj 02:35-02:46: okno 02:35-02:39 i 7 min po nim (OBS_SPOKOJ_PO).
+        dane = [(t, tz, rh, 0.01 if 5 <= i <= 16 else k, l)
                 for i, (t, tz, rh, k, l) in enumerate(dane)]
         wybor = self.wybierz(dane, valid)
         self.assertEqual(minuty(dane, wybor),

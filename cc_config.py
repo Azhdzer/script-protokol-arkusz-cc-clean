@@ -263,16 +263,27 @@ _OBSERWACJA = [
        opis="Zmiana nastawy temperatury w trakcie punktu (np. 37 -> 37,4, zeby lepiej "
             "trafic w punkt) do tej wartosci to nadal ten sam punkt. Zmiana nastawy RH "
             "zawsze zaczyna nowy punkt. 0 = kazda zmiana nastawy to nowy punkt."),
-    _U("OBS_ZAPAS_KRYT", "Zapas sredniej ponad najlepsze okno", "liczba", 0.05, "obs",
-       grupa="Okno analizy", przyrostek=" °C", minimum=0.0, maksimum=1.0, krok_wart=0.01,
-       opis="Z okien spelniajacych kryterium, ktorych srednia rozrzutu (K, a dla punktu "
-            "temperatury L) jest najwyzej o tyle wieksza od najlepszej, bierzemy "
-            "NAJPOZNIEJSZE — przyrzad ma wiecej czasu, by dojsc do nastaw. Najlepsze "
-            "okno zostaje jasno zaznaczone jako alternatywa. 0 = najlepsza srednia."),
+    _U("OBS_SPOKOJNE_OKNO", "Okno uznawane za spokojne do", "liczba", 50.0, "obs",
+       grupa="Okno analizy", przyrostek=" % kryterium", minimum=0.0, maksimum=100.0, krok_wart=5.0,
+       opis="Najgorszy rozrzut (K do progu, L do 0,1 °C) w oknie i po nim. Ze wszystkich "
+            "okien spokojnych bierzemy NAJPOZNIEJSZE — przyrzad ma wiecej czasu, by dojsc "
+            "do nastaw. Najstabilniejsze okno zostaje jasno zaznaczone jako alternatywa."),
+    _U("OBS_ZAPAS_STAB", "Punkt bez spokojnych okien — zapas", "liczba", 20.0, "obs",
+       grupa="Okno analizy", przyrostek=" % kryterium", minimum=0.0, maksimum=100.0, krok_wart=5.0,
+       opis="Gdy zadne okno nie jest spokojne: najpozniejsze z okien o tyle % kryterium "
+            "gorszych od najstabilniejszego. Razem z 'Okno uznawane za spokojne' = 0 wybiera "
+            "dokladnie najstabilniejsze okno punktu."),
     _U("OBS_PROG_RH", "Widelki wejscia — wilgotnosc", "liczba", 3.0, "obs",
        poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" %",
        minimum=0.0, maksimum=100.0,
        opis="Wzgledna roznica RH odczytanej od zadanej."),
+    _U("OBS_SPOKOJ_PO", "Spokoj komory po oknie", "minuty", 7, "obs",
+       grupa="Okno analizy", minimum=0, maksimum=60,
+       opis="Kryterium stabilnosci musi byc spelnione jeszcze tyle minut PO 5 wybranych "
+            "wierszach, a najgorszy rozrzut z tego czasu wchodzi do oceny okna. Rozrzuty "
+            "15-minutowe patrza tylko wstecz: gdy komora ucieka przed zmiana nastawy "
+            "(zlecenie 243, 25 °C / 94 %), pierwsze minuty ucieczki wygladaja jeszcze na "
+            "stabilne. 5 min jak przy zmianie nastawy + 2 min spoznienia zegarow przyrzadow."),
     _U("OBS_ODSTEP_KONIEC", "Odstep reprezentantow od zmiany nastawy", "minuty", 5, "obs",
        grupa="Okno analizy", minimum=0, maksimum=60,
        opis="5 wierszy reprezentacyjnych nie moze konczyc sie tuz przed zmiana "

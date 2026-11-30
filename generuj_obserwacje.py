@@ -90,9 +90,20 @@ TOL_KOREKTY_NASTAWY_T = C.liczba("OBS_KOREKTA_T", 0.5)
 # nastawa odniesienia dla korekty (zlecenie 233/240: rampa -26,6 -> -27,0 -> -27,3, potem
 # korekta -27,6 liczona od -27,0 = 0,6 °C rozcinala punkt na dwa).
 MIN_CZAS_NASTAWY_ODNIESIENIA = datetime.timedelta(minutes=5)
-# Zapas sredniej K/L ponad najlepsze okno: z okien w zapasie bierzemy NAJPOZNIEJSZE —
-# przyrzad mial wiecej czasu, zeby dojsc do nastaw. 0 = najlepsza srednia.
-ZAPAS_KRYTERIUM = C.liczba("OBS_ZAPAS_KRYT", 0.05)
+# Zerwanie stabilnosci PRZED zmiana nastawy (zlecenie 243, 25 °C / 94 %): komora uciekla
+# o 14:10, zmiana nastawy dopiero o 14:28. Rozrzuty 15-minutowe patrza tylko wstecz, wiec
+# o 14:10 byly jeszcze w kryterium i okno 14:06-14:10 lapalo poczatek ucieczki. Dlatego
+# okno ocenia sie RAZEM z tym, co stalo sie tyle minut PO nim, a kryterium musi byc
+# wtedy caly czas spelnione. 7 min = 5 min jak przy zmianie nastawy + 2 min, o ktore
+# spozniaja sie zegary przyrzadow (zerwanie widac w rozrzucie z opoznieniem).
+SPOKOJ_PO_OKNIE = C.minuty("OBS_SPOKOJ_PO", datetime.timedelta(minutes=7))
+# Ocena okna = jego najgorszy rozrzut w % kryterium (K do progu, L do 0,1 °C). Okna do
+# SPOKOJNE_OKNO_PROC sa wszystkie dobre — z nich bierzemy NAJPOZNIEJSZE, bo przyrzad mial
+# wiecej czasu, zeby dojsc do nastaw. Gdy punkt jest niespokojny i takich okien nie ma:
+# najpozniejsze z ocena najwyzej o ZAPAS_STABILNOSCI_PROC gorsza od najlepszej.
+# Oba 0 = dokladnie najstabilniejsze okno punktu.
+SPOKOJNE_OKNO_PROC = C.liczba("OBS_SPOKOJNE_OKNO", 50.0)
+ZAPAS_STABILNOSCI_PROC = C.liczba("OBS_ZAPAS_STAB", 20.0)
 # zakres T [°C] charakterystyczny dla suszenia
 SUSZENIE_T_ZAKRES = (C.liczba("OBS_SUSZ_T_MIN", 21.0), C.liczba("OBS_SUSZ_T_MAX", 27.0))
 SUSZENIE_RH_MAX   = C.liczba("OBS_SUSZ_RH_MAX", 50.0)  # max RH [%] — ponizej tej wartosci punkt moze byc suszeniem
@@ -1260,11 +1271,12 @@ def to_value(s: str):
 # =============================================================================
 
 def _s_to_float(s):
-    """Konwertuje string na float; None jeśli niemożliwe (np. 'brak')."""
+    """Konwertuje string na float; None jeśli niemożliwe (np. 'brak') albo NaN/inf (zerwany kanał)."""
     try:
-        return float(str(s).strip().replace(',', '.'))
+        v = float(str(s).strip().replace(',', '.'))
     except (ValueError, AttributeError):
         return None
+    return v if math.isfinite(v) else None
 
 
 # Ulamki sekund ('13:53:35.191') — eksport multimetru 1586A.
@@ -1555,39 +1567,65 @@ def _find_all_analysis_windows(data, min_stable, idx_t_odcz=5, idx_rh_odcz=6,
     return windows
 
 
-def _wybierz_okno(kandydaci, zapas, alternatywa=None):
-    """
-    kandydaci: [(srednia, [5 indeksow]), ...] w kolejnosci czasu.
+MAKS_ROZRZUT_T = 0.1      # [°C] kryterium L: rozrzut 15-minutowy kazdego czujnika
 
-    Najpozniejsze okno ze srednia <= najlepsza + zapas: przyrzady dochodza do nastaw
-    wolniej niz komora, a wszystkie kandydaty i tak spelniaja kryterium. Zapas 0 =
-    najlepsza srednia (remis -> pozniejsze okno). Gdy wybrane okno nie jest
-    najlepszym — najlepsze trafia do `alternatywa` jako (srednia_najl, okno, srednia_wybr).
+
+def _niestabilnosc(wiersz, idx_l, temp_only):
+    """
+    Najgorszy rozrzut 15-minutowy wiersza jako ulamek kryterium (1.0 = granica):
+    L kazdego uzytego czujnika do MAKS_ROZRZUT_T, a w punkcie z wilgotnoscia takze K
+    (punkt rosy) do get_k_threshold. None, gdy brakuje danych do oceny.
+    """
+    ls = [wiersz[j] for j in idx_l]
+    if not ls or any(l is None for l in ls):
+        return None
+    wynik = max(ls) / MAKS_ROZRZUT_T
+    if not temp_only:
+        prog_k = get_k_threshold(wiersz[1], wiersz[2])
+        if wiersz[3] is None or not prog_k:
+            return None
+        wynik = max(wynik, wiersz[3] / prog_k)
+    return wynik
+
+
+def _wybierz_okno(kandydaci, zapas, alternatywa=None, spokojne=0.0):
+    """
+    kandydaci: [(ocena, [5 indeksow]), ...] w kolejnosci czasu.
+
+    kandydaci: ocena okna = jego NAJGORSZY rozrzut (mniej = stabilniej).
+    Najpozniejsze okno z ocena <= max(najlepsza + zapas, spokojne): przyrzady dochodza
+    do nastaw wolniej niz komora, a wszystkie kandydaty i tak spelniaja kryterium.
+    Zapas i spokojne 0 = najlepsza ocena (remis -> pozniejsze okno). Gdy wybrane okno nie jest
+    najlepszym — najlepsze trafia do `alternatywa` jako (ocena_najl, okno, ocena_wybr).
     """
     if not kandydaci:
         return None
     najlepsza = min(s for s, _o in kandydaci)
     najlepsze = [o for s, o in kandydaci if s == najlepsza][-1]
-    wybrana, wybrane = [(s, o) for s, o in kandydaci if s <= najlepsza + zapas + 1e-9][-1]
+    granica = max(najlepsza + zapas, spokojne)
+    wybrana, wybrane = [(s, o) for s, o in kandydaci if s <= granica + 1e-9][-1]
     if alternatywa is not None and wybrane != najlepsze:
         alternatywa.append((najlepsza, najlepsze, wybrana))
     return wybrane
 
 
-def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, alternatywa=None):
+def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, alternatywa=None,
+                           prog=None):
     """
     Bezposrednia optymalizacja po wyniku score_fn.
 
-    score_fn(i) -> float|None: funkcja zwracajaca metric do minimalizacji dla wiersza i.
-    Przyklady:
-      CC normalny:     lambda i: data[i][3]            (K – roztdp)
-      CC temp-only:    lambda i: data[i][4]            (L – roztemp)
-      CC-04 normalny:  lambda i: data[i][3]            (Q – roztdp)
-      CC-04 temp-only: lambda i: max(data[i][4:8])    (max 4xL)
+    score_fn(i) -> float|None: niestabilnosc wiersza i jako ulamek kryterium
+    (0 = idealnie, 1 = granica; patrz _niestabilnosc). None = brak danych.
+    prog — wartosc score_fn, powyzej ktorej kryterium nie jest spelnione (None: nie
+    sprawdzamy — sciezka awaryjna, w ktorej kryterium i tak nie bylo spelnione).
 
     1. Dla kazdej pelnej minuty szuka najblizszego waznego wiersza (max 30s od :00).
-    2. Wybiera 5 kolejnych minut: najpozniejsze okno ze srednia score_fn nie wieksza
-       niz najlepsza + ZAPAS_KRYTERIUM (patrz _wybierz_okno).
+    2. Okno (5 kolejnych minut) ocenia NAJGORSZYM rozrzutem w oknie i przez
+       SPOKOJ_PO_OKNIE po nim — rozrzuty patrza 15 min wstecz, wiec dopiero te
+       wiersze mowia, czy w oknie nie zaczela sie juz ucieczka komory.
+    3. Odpadaja okna, po ktorych w tym czasie kryterium przestaje byc spelnione (prog).
+    4. Z pozostalych: najpozniejsze spokojne, a gdy takich nie ma — najpozniejsze
+       z ocena w zapasie od najlepszej (patrz _wybierz_okno).
 
     Zwraca liste 5 indeksow (0-based do `data`) lub None.
     """
@@ -1634,7 +1672,17 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
     # granicy — odczyty wychodza "rozmazane". Cofamy dozwolony koniec okna.
     granica = dt_end - ODSTEP_OD_KONCA_PUNKTU
 
-    def _kandydaci(z_odstepem):
+    # Wszystkie wiersze punktu z ocena (nie tylko wazne) — do tego, co PO oknie.
+    oceny = [(data[i][0], s) for i, s in ((i, score_fn(i)) for i in range(start_idx, end_idx))
+             if data[i][0] is not None and s is not None]
+    oceny_t = [t for t, _s in oceny]
+
+    def _po_oknie(okno):
+        lo = bisect.bisect_left(oceny_t, data[okno[0]][0])
+        hi = bisect.bisect_right(oceny_t, data[okno[-1]][0] + SPOKOJ_PO_OKNIE)
+        return max([s for _t, s in oceny[lo:hi]] + [score_fn(i) for i in okno])
+
+    def _kandydaci(z_odstepem, z_prog=True):
         wynik = []
         for pos in range(len(all_minutes) - 4):
             group = [all_minutes[pos + j] for j in range(5)]
@@ -1642,20 +1690,38 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
                 continue
             if z_odstepem and group[4] > granica:
                 continue          # okno siega zbyt blisko zmiany nastawy
-            wynik.append((sum(minute_reps[m][0] for m in group) / 5,
-                          [minute_reps[m][1] for m in group]))
+            okno = [minute_reps[m][1] for m in group]
+            ocena = _po_oknie(okno)
+            if z_prog and prog is not None and ocena > prog + 1e-9:
+                continue          # zaraz po oknie komora traci stabilnosc
+            wynik.append((ocena, okno))
         return wynik
 
     kandydaci = _kandydaci(True)
+    if not kandydaci and prog is not None:
+        # Nie ma okna, po ktorym komora stala spokojnie — najspokojniejsze z reszty.
+        kandydaci = _kandydaci(True, z_prog=False)
+        if kandydaci:
+            print(f"      [UWAGA] W zadnym momencie punktu stabilnosc nie trzyma sie "
+                  f"{int(SPOKOJ_PO_OKNIE.total_seconds() // 60)} min po oknie — "
+                  f"sprawdz ten punkt w obserwacji.")
+            return min(kandydaci, key=lambda k: (k[0], -k[1][-1]))[1]
     if not kandydaci and ODSTEP_OD_KONCA_PUNKTU:
         # Punkt za krotki, by zachowac odstep — bierzemy najlepsze okno mimo
         # wszystko, ale glosno o tym mowimy (odczyty moga byc z okolic styku).
         print(f"      [UWAGA] Punkt jest za krotki na odstep "
               f"{int(ODSTEP_OD_KONCA_PUNKTU.total_seconds() // 60)} min od zmiany "
               f"nastawy — reprezentanci wybrani az do konca punktu.")
-        kandydaci = _kandydaci(False)
+        kandydaci = _kandydaci(False) or _kandydaci(False, z_prog=False)
 
-    return _wybierz_okno(kandydaci, ZAPAS_KRYTERIUM, alternatywa)
+    wybrane = _wybierz_okno(kandydaci, ZAPAS_STABILNOSCI_PROC / 100.0, alternatywa,
+                            spokojne=SPOKOJNE_OKNO_PROC / 100.0)
+    if wybrane and prog is not None:
+        zerwanie = next((t for t, s in oceny if t > data[wybrane[-1]][0] and s > prog + 1e-9), None)
+        if zerwanie is not None:
+            print(f"      [Stabilnosc] komora traci stabilnosc o {zerwanie:%H:%M:%S}, zmiana nastawy "
+                  f"{dt_end:%H:%M:%S} — okno wybrane przed zerwaniem.")
+    return wybrane
 
 
 def _szerokosc_danych(ws, domyslna):
@@ -1792,12 +1858,12 @@ def _oznacz_alternatywe(ws, alternatywa, n_cols):
     for i in okno:
         _apply_fill(ws, 2 + i, FILL_LIGHT, n_cols)
     kom = ws.cell(row=2 + okno[0], column=n_cols + 2)
-    kom.value = (f"Alternatywa: najlepsza srednia {najlepsza:.3f} (wybrano pozniejsze okno, "
-                 f"srednia {wybrana:.3f} — w zapasie {ZAPAS_KRYTERIUM:g})")
+    kom.value = (f"Alternatywa: najstabilniejsze okno, {najlepsza:.0%} kryterium (wybrano pozniejsze, "
+                 f"{wybrana:.0%})")
     fo = kom.font
     kom.font = Font(name=fo.name, size=fo.size, italic=True, color='548235')
-    print(f"    Alternatywa (najlepsza srednia {najlepsza:.3f}): wiersze Excel "
-          f"{2 + okno[0]}–{2 + okno[-1]}; wybrano pozniejsze okno (srednia {wybrana:.3f}).")
+    print(f"    Alternatywa (najstabilniejsze okno, {najlepsza:.0%} kryterium): wiersze Excel "
+          f"{2 + okno[0]}–{2 + okno[-1]}; wybrano pozniejsze okno ({wybrana:.0%} kryterium).")
 
 
 def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
@@ -1868,16 +1934,8 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
     else:
         idx_l = [4]
 
-    # Score function (wspolna dla sciezki normalnej i awaryjnej)
-    if temp_only:
-        if is_cc04:
-            def score_fn(i):
-                vals = [data[i][j] for j in idx_l if data[i][j] is not None]
-                return max(vals) if vals else None
-        else:
-            score_fn = lambda i: data[i][4]
-    else:
-        score_fn = lambda i: data[i][3]   # K (roztdp) dla CC i CC-04
+    # Score function (wspolna dla sciezki normalnej i awaryjnej): ulamek kryterium
+    score_fn = lambda i: _niestabilnosc(data[i], idx_l, temp_only)
 
     powod       = None    # None => zielony (OK); tekst => pomaranczowy (przyczyna)
     rep_indices = None
@@ -1923,7 +1981,7 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
                 continue
             if not ls or any(l is None for l in ls):
                 continue
-            if any(l > 0.1 for l in ls):
+            if any(l > MAKS_ROZRZUT_T for l in ls):
                 continue
             if not temp_only:
                 if k is None:
@@ -1942,7 +2000,7 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
             powod = f"punkt niestabilny — w zadnym momencie nie spelniono warunku: {warunek_txt}"
         else:
             rep_indices = _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn,
-                                                 alternatywa=alternatywa)
+                                                 alternatywa=alternatywa, prog=1.0)
             if rep_indices is None:
                 powod = f"komora za malo stabilna — brak 5 kolejnych minut, gdzie {warunek_txt}"
 
@@ -4089,7 +4147,7 @@ def generuj_protokol(rep_groups, rows, measurement_id, obs_type, sensor_names=No
                               nr_zlecenia=measurement_id)
         _wypelnij_przetworniki_strona2(
             proto_wb['Strona 2'], uzyte, pz_dane.przetworniki_z_tabeli(TABELA_PRZETWORNIKOW))
-        _uwagi_bez_tresci(proto_wb['Strona 2'], len(uzyte), FILL_GREY)
+        _uwagi_bez_tresci(proto_wb['Strona 2'], len(uzyte or ()), FILL_GREY)
         # Data pomiaru = dzien OSTATNIEGO punktu (wtedy pomiary zostaly zakonczone).
         _dt_ost = _s_to_dt(rows[rep_groups[-1][0][-1]][0]) if rep_groups else None
         wypelnij_podpisy_strona2(proto_wb['Strona 2'],
