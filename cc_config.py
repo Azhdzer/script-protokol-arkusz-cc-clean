@@ -186,6 +186,11 @@ _OBSERWACJA = [
             "trafia do arkusza — tabela jest ciagla, bez dziur. Analizy i "
             "protokolu to nie dotyczy: pracuja na danych z pliku TXT, nie na "
             "kolumnach arkusza. Odwolania wykresow sa przeliczane automatycznie."),
+    _U("OBS_WYKRESY", "Wykresy punktow w obserwacji", "flaga", True, "obs",
+       grupa="Arkusz obserwacji",
+       opis="Obok kazdego punktu mini-wykres (wilgotnosc, a w punkcie tylko-temperatura "
+            "— czujniki Pt100) z zaznaczonymi 5 wierszami do protokolu, a na zakladce "
+            "'Wykresy' wszystkie wykresy razem."),
 
     _U("OBS_PODPIS", "Pomiary wykonal(a)", "tekst", "Artsiom Azhdzer", "obs",
        grupa="Podpisy", opis="Trafia do arkusza obserwacji i na Strone 2 protokolu."),

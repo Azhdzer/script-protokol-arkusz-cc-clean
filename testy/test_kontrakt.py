@@ -87,6 +87,7 @@ KONTRAKT = {
         # --- dopasowanie wynikow ---
         ("OBS_TOL",                "m.WYNIKI_TOLERANCJA_MIN",   "0.5", "0.5", "3.0"),
         ("OBS_POMIJAJ_PUSTE_KOL",  "m.POMIJAJ_PUSTE_KOLUMNY",   "0", "False", "True"),
+        ("OBS_WYKRESY",            "m.WYKRESY_PUNKTOW",         "0", "False", "True"),
         ("OBS_MAX_ROZN_PRZYRZAD",  "m.MAX_ROZNICA_PRZYRZAD_C",  "8.0", "8.0", "5.0"),
         ("OBS_KOREKTA_ZEGARA",     "m.KOREKTA_ZEGARA",          "0", "False", "True"),
         ("OBS_KZ_MAX",             "m.KOREKTA_ZEGARA_MAX_MIN",  "240", "240", "360"),

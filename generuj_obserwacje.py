@@ -39,6 +39,7 @@ from openpyxl.utils import get_column_letter, column_index_from_string
 import pz_dane   # wspolny modul: dane przyrzadow z PZ + Zestawienie
 import cc_config as C   # rejestr ustawien + odczyt zmiennych srodowiskowych z panelu
 import cc_widok   # widok paska zakladek w gotowych plikach .xlsx
+import cc_wykresy   # mini-wykresy punktow obok punktow i na zakladce 'Wykresy'
 import cc_excel
 import cc_kopia   # kopia zapasowa przed nadpisaniem protokolu / obserwacji   # wlasne instancje Excela — zamykamy tylko je
 
@@ -169,6 +170,9 @@ WYNIKI_TOLERANCJA_MIN = C.liczba("OBS_TOL", 3.0)
 # protokolu to nie dotyczy: obie pracuja na sparsowanych wierszach w pamieci,
 # a nie na kolumnach arkusza. Odwolania wykresow sa przeliczane po przesunieciu.
 POMIJAJ_PUSTE_KOLUMNY = C.flaga("OBS_POMIJAJ_PUSTE_KOL", True)
+
+# Mini-wykres obok kazdego punktu i komplet wykresow na zakladce 'Wykresy'.
+WYKRESY_PUNKTOW = C.flaga("OBS_WYKRESY", True)
 
 # Szerokosc paska zakladek w zapisanych plikach — ta sama zasada co w kroku 3
 # (jedno ustawienie panelu). Szczegoly: cc_widok.py.
@@ -4762,6 +4766,37 @@ def main_z_obserwacji():
     return 0
 
 
+def _dodaj_wykresy_punktow(wb, ws, rows, rep_groups, file_type, kolumny):
+    """
+    Wykresy punktow (cc_wykresy). `kolumny` — ktore kolumny pliku TXT stoja w kolejnych
+    kolumnach arkusza. Wykresy sa dodatkiem: blad nie moze zablokowac obserwacji.
+    """
+    if not (WYKRESY_PUNKTOW and rep_groups):
+        return 0
+    try:
+        if file_type == 'CC04':
+            i_rh = CC04_KOLUMNY.index('%rh')
+            i_t = [CC04_KOLUMNY.index(f'tempCh{ch}') for ch in CC04_KANALY_GLOWNE]
+            data = _prepare_data_cc04(rows)
+        else:
+            i_rh, i_t = 8, [9]
+            data = _prepare_data(rows)
+
+        def w_arkuszu(i):
+            return kolumny.index(i) + 1 if i in kolumny else None
+        kol_t = []
+        for k in filter(None, map(w_arkuszu, i_t)):
+            nazwa = str(ws.cell(row=1, column=k).value or "").strip()
+            kol_t.append((re.sub(r'^Temperatura\s+', '', nazwa) or "temperatura", k))
+        ile = cc_wykresy.dodaj_wykresy(wb, ws, data, rep_groups, w_arkuszu(i_rh), kol_t,
+                                       len(kolumny), tol_t=TOL_KOREKTY_NASTAWY_T)
+        print(f"  Wykresy punktow: {ile} — obok punktow i na zakladce '{cc_wykresy.ZAKLADKA}'.")
+        return ile
+    except Exception as exc:                      # noqa: BLE001 — wykresy sa dodatkiem
+        print(f"  [UWAGA] Nie udalo sie dodac wykresow punktow: {type(exc).__name__}: {exc}")
+        return 0
+
+
 def main():
     txt_files = resolve_txt_files()
     first_name = os.path.basename(txt_files[0])
@@ -4884,6 +4919,7 @@ def main():
 
         print("\nAnaliza stabilnosci...")
         rep_groups = analyze_and_highlight(ws, rows, file_type='CC04', punkty_pz=punkty_pz)
+        _dodaj_wykresy_punktow(wb, ws, rows, rep_groups, 'CC04', kolumny)
 
     else:
         # ── CC (oryginalny) ────────────────────────────────────────────────────
@@ -4976,6 +5012,7 @@ def main():
 
         print("\nAnaliza stabilnosci...")
         rep_groups = analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=punkty_pz)
+        _dodaj_wykresy_punktow(wb, ws, rows, rep_groups, 'CC', kolumny)
 
     _zapisz_bezpiecznie(wb, output_path, "obserwacje")
     _przywroc_wykresy_z_szablonu(template_path, output_path, mapa_kolumn)

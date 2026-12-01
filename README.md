@@ -148,20 +148,21 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `analizuj_excele.py` | 1950 | 57 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 101 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1311 | 57 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 776 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `cc_config.py` | 781 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
 | `cc_widgets.py` | 1391 | 79 | elementy interfejsu panelu (app_gui.py). |
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
+| `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5011 | 152 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5048 | 154 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1003 testów | 56 plików `test_*.py` (unittest) |
+| `testy/` | — | 1026 testów | 57 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -223,7 +224,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1003 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1026 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -291,6 +292,12 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Wykresy punktów w obserwacji** ([`cc_wykresy.py`](cc_wykresy.py), `OBS_WYKRESY`): na prawo od każdego punktu
+  mini‑wykres — 35 min przed oknem i do 30 min po nim (najwyżej 5 min za zmianą nastawy), 5 wierszy do protokołu
+  to kropki (zielone / pomarańczowe), linia przerywana = zmiana nastawy. Punkt z wilgotnością → %RH wzorca,
+  tylko‑temperatura albo bez higrometru → czujniki główne Pt100. Wszystkie wykresy razem na zakładce `Wykresy`
+  (za obserwacją — krok 2b czyta pierwszy arkusz). Wykresy są natywne, `brak` jest pomijany (Excel rysuje tekst
+  jako 0). Ręczna zmiana oznaczeń nie przesuwa kropek. Testy: [`testy/test_wykresy_punktow.py`](testy/test_wykresy_punktow.py).
 - **Krok 2: okno nie na początku ucieczki komory** (zlecenie 243, 12.11, 25 °C / 94 %): komora traciła
   stabilność o 14:10, a nastawa zmieniała się o 14:28 — odstęp od zmiany nastawy tego nie widział, a rozrzuty
   15-minutowe patrzą tylko wstecz, więc 14:06–14:10 mieściło się w kryterium (przyrządy już rosły: 95,5 → 97,2 %).

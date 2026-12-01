@@ -68,7 +68,7 @@
   <h1>Generator arkuszy i protokołów<br>wzorcowania CC / CC‑04</h1>
   <div class="st">Instrukcja użytkownika i opis działania — od logów przyrządów do świadectw wzorcowania.</div>
   <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>16</b><span>modułów Python</span></div><div class="stat"><b>19 846</b><span>linii kodu</span></div><div class="stat"><b>680</b><span>funkcji</span></div><div class="stat"><b>103</b><span>ustawień w panelu</span></div><div class="stat"><b>1003</b><span>testów (56 plików)</span></div><div class="stat"><b>7</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 30.11.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>17</b><span>modułów Python</span></div><div class="stat"><b>20 193</b><span>linii kodu</span></div><div class="stat"><b>698</b><span>funkcji</span></div><div class="stat"><b>104</b><span>ustawień w panelu</span></div><div class="stat"><b>1026</b><span>testów (57 plików)</span></div><div class="stat"><b>7</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 01.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
   <div class="meta">
     <b>Wersja 2.0</b> · listopad 2026 · opracował Artsiom Azhdzer<br>
@@ -183,7 +183,7 @@ Krok 3 na starcie kończy „zawieszone” Excele bez okna — także te, który
 <tr><td><code>wyniki/</code></td><td>Znormalizowane pliki przyrządów: <code>&lt;zlecenie&gt;_LA_TH_2026_&lt;serial&gt;_opracowanie danych.xlsx</code> (bez PZ: <code>&lt;serial&gt;_wynik.xlsx</code>) i <code>…_zestawienie_pomiarow.xlsx</code>.</td><td>Krok 1 (nazwa i podpis — krok 2)</td><td>Krok 2</td></tr>
 <tr><td><code>PZ/</code></td><td>PDF (albo skrót <code>.lnk</code>) potwierdzenia zamówienia — przyrządy, punkty, użytkownik, zleceniodawca.</td><td>Ty</td><td>Krok 1, 2, 3, 5</td></tr>
 <tr><td><code>RRRR-MM-DD GG.MM_&lt;nr&gt;.txt</code></td><td>Plik multimetru komory (CC albo CC‑04). Kilka plików = przerwany pomiar.</td><td>Multimetr</td><td>Krok 2</td></tr>
-<tr><td><code>&lt;nr&gt;_LA_TH_2026 - obserwacje.xlsx</code></td><td>Arkusz obserwacji z zaznaczonymi oknami i punktami.</td><td>Krok 2</td><td>Ty</td></tr>
+<tr><td><code>&lt;nr&gt;_LA_TH_2026 - obserwacje.xlsx</code></td><td>Arkusz obserwacji z zaznaczonymi oknami i punktami, wykresem przy każdym punkcie i zakładką <code>Wykresy</code> (wszystkie razem).</td><td>Krok 2</td><td>Ty</td></tr>
 <tr><td><code>&lt;nr&gt;_LA_TH_2026 - protokół CC(-04).xlsx</code></td><td>Protokół: Strona 1, 2, 3.</td><td>Krok 2 (F/G — krok 4)</td><td>Krok 3, 4, 5</td></tr>
 <tr><td><code>&lt;nr&gt;_LA_TH_2026 - ILAJ … - &lt;poz.&gt; - &lt;serial&gt;.xlsx</code></td><td>Arkusz obliczeniowy przyrządu.</td><td>Krok 3</td><td>Krok 3 (Word), 5</td></tr>
 <tr><td><code>&lt;nr_św&gt;_&lt;nr&gt;_LA_TH_2026.docx</code></td><td>Świadectwo wzorcowania.</td><td>Krok 3, 5</td><td>Ty</td></tr>
@@ -455,6 +455,7 @@ flowchart TD
 <tr><td style="background:#F4B183"><b>pomarańczowy</b></td><td>Reprezentanci takiego punktu</td></tr>
 <tr><td style="background:#E2EFDA">jasnozielony bez pogrubienia + „Alternatywa…”</td><td>Najlepsze okno, gdy wybrano późniejsze (zapas)</td></tr>
 <tr><td>numer w kolumnie z prawej</td><td>Numer punktu protokołu (nawigacja); te same oznaczenia w plikach wyników i zestawieniu</td></tr>
+<tr><td>wykres na prawo od punktu</td><td>Przebieg wilgotności (punkt tylko‑temperatura: czujniki Pt100) wokół okna; kropki = 5 wierszy do protokołu, linia przerywana = zmiana nastawy. Wszystkie wykresy razem: zakładka <code>Wykresy</code>. Ręczna zmiana oznaczeń nie przesuwa kropek</td></tr>
 </table>
 <div class="note warn"><b>Zegary przyrządów spóźniają się</b> (~2 min): dlatego okno kończy się co najmniej 5 min przed zmianą nastawy
 (<code>OBS_ODSTEP_KONIEC</code>). Zmiana o 14:13 → ostatni reprezentant najpóźniej 14:08.</div>
@@ -703,6 +704,7 @@ flowchart TD
 <h3 id="ust-obs">2 · Obserwacja <span class="muted">— TXT multimetru  -&gt;  arkusz obserwacji + protokol</span></h3>
 <table class="ust"><thead><tr><th>Grupa / ustawienie</th><th>Zmienna</th><th>Domyślnie</th><th>Opis</th></tr></thead><tbody>
 <tr><td><span class='muted'>Arkusz obserwacji</span><br><b>Pomijaj puste kolumny w obserwacji</b></td><td><code>OBS_POMIJAJ_PUSTE_KOL</code></td><td>wł.</td><td>Kolumna bez ani jednej wartosci (nieuzyty kanal multimetru) nie trafia do arkusza — tabela jest ciagla, bez dziur. Analizy i protokolu to nie dotyczy: pracuja na danych z pliku TXT, nie na kolumnach arkusza. Odwolania wykresow sa przeliczane automatycznie.</td></tr>
+<tr><td><span class='muted'>Arkusz obserwacji</span><br><b>Wykresy punktow w obserwacji</b></td><td><code>OBS_WYKRESY</code></td><td>wł.</td><td>Obok kazdego punktu mini-wykres (wilgotnosc, a w punkcie tylko-temperatura — czujniki Pt100) z zaznaczonymi 5 wierszami do protokolu, a na zakladce &#x27;Wykresy&#x27; wszystkie wykresy razem.</td></tr>
 <tr><td><span class='muted'>Dane przyrzadow</span><br><b>Folder PZ (Potwierdzenia zamowienia)</b></td><td><code>CC_PZ_FOLDER</code></td><td>PZ</td><td>PDF-y PZ (PL/EN) — z nich wypelniana jest tabela przyrzadow na Stronie 2.</td></tr>
 <tr><td><span class='muted'>Dane przyrzadow</span><br><b>Zestawienie wzorcowanych przyrzadow</b></td><td><code>CC_ZESTAWIENIE</code></td><td>Zestawienie wzorcowanych przyrządów.xlsx</td><td>Zrodlo rozdzielczosci t/RH (kolumny K/L Strony 2).</td></tr>
 <tr><td><span class='muted'>Dane wejsciowe</span><br><b>Pliki TXT multimetru</b></td><td><code>OBS_TXT_FILES</code></td><td>—</td><td>Zaznacz plik(i) pomiaru. Kilka plikow = przerwany pomiar — zostana sklejone chronologicznie z usunieciem duplikatow czasu.</td></tr>
