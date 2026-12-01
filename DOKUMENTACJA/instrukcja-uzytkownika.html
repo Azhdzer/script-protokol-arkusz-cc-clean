@@ -68,7 +68,7 @@
   <h1>Generator arkuszy i protokołów<br>wzorcowania CC / CC‑04</h1>
   <div class="st">Instrukcja użytkownika i opis działania — od logów przyrządów do świadectw wzorcowania.</div>
   <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>17</b><span>modułów Python</span></div><div class="stat"><b>20 193</b><span>linii kodu</span></div><div class="stat"><b>698</b><span>funkcji</span></div><div class="stat"><b>104</b><span>ustawień w panelu</span></div><div class="stat"><b>1026</b><span>testów (57 plików)</span></div><div class="stat"><b>7</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 01.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>17</b><span>modułów Python</span></div><div class="stat"><b>20 189</b><span>linii kodu</span></div><div class="stat"><b>698</b><span>funkcji</span></div><div class="stat"><b>104</b><span>ustawień w panelu</span></div><div class="stat"><b>1026</b><span>testów (57 plików)</span></div><div class="stat"><b>7</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 01.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
   <div class="meta">
     <b>Wersja 2.0</b> · listopad 2026 · opracował Artsiom Azhdzer<br>
@@ -432,7 +432,7 @@ flowchart TD
   H -->|"nie, a punkt z PZ"| ORA
   H -->|"tak"| I["Kandydaci: 5 kolejnych pełnych minut<br/>wynik = średnia K (z RH) albo L (temp.)"]
   I --> J{"Kryterium spełnione?<br/>K ≤ 0,2 / 0,45 · L ≤ 0,1"}
-  J -->|"tak"| K["Najpóźniejsze okno ≤ najlepsze + zapas 0,05<br/>→ ZIELONE (najlepsze jasno: Alternatywa)"]
+  J -->|"tak"| K["Najpóźniejsze okno ≤ najlepsze + zapas 0,05<br/>→ ZIELONE (najlepsze: sam jasny kolor)"]
   J -->|"nie"| ORA["Najlepsze możliwe okno<br/>→ POMARAŃCZOWE + komentarz z powodem"]
   K & ORA --> P[("Punkt protokołu<br/>5 wierszy reprezentacyjnych")]
 </pre><div class="cap">Rys. 7. Wybór okna i reprezentantów (wartości domyślne z panelu).</div></div>
@@ -453,7 +453,7 @@ flowchart TD
 <tr><td style="background:#A9D08E"><b>ciemnozielony, pogrubiony</b></td><td>5 wierszy reprezentacyjnych (idą do protokołu)</td></tr>
 <tr><td style="background:#FCE4D6">jasnopomarańczowy</td><td>Okno punktu, w którym kryterium nie jest spełnione (punkt zostaje, z komentarzem)</td></tr>
 <tr><td style="background:#F4B183"><b>pomarańczowy</b></td><td>Reprezentanci takiego punktu</td></tr>
-<tr><td style="background:#E2EFDA">jasnozielony bez pogrubienia + „Alternatywa…”</td><td>Najlepsze okno, gdy wybrano późniejsze (zapas)</td></tr>
+<tr><td style="background:#E2EFDA">jasnozielony bez pogrubienia</td><td>Najlepsze okno, gdy wybrano późniejsze (zapas)</td></tr>
 <tr><td>numer w kolumnie z prawej</td><td>Numer punktu protokołu (nawigacja); te same oznaczenia w plikach wyników i zestawieniu</td></tr>
 <tr><td>wykres na prawo od punktu</td><td>Przebieg wilgotności (punkt tylko‑temperatura: czujniki Pt100) wokół okna; kropki = 5 wierszy do protokołu, linia przerywana = zmiana nastawy. Wszystkie wykresy razem: zakładka <code>Wykresy</code>. Ręczna zmiana oznaczeń nie przesuwa kropek</td></tr>
 </table>

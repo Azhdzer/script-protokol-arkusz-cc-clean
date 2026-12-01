@@ -281,7 +281,7 @@ def dodaj_wykresy(wb, ws, data, punkty, kol_rh, kol_t, n_kol, tol_t=0.5):
     rozmiar = (cm_to_EMU(SZER_CM), cm_to_EMU(WYS_CM))
     for p in opisy:
         ch = wykres(ws.title, p)
-        # Kolumna za danymi to numer punktu, kolejna — uwaga; w niej tez alternatywne okno.
+        # Kolumna za danymi to numer punktu, kolejna — uwaga punktu pomaranczowego.
         ch.anchor = OneCellAnchor(
             _from=AnchorMarker(col=n_kol + 2, row=max(p["wiersz"] + 1, PIERWSZY_WIERSZ) - 1),
             ext=XDRPositiveSize2D(*rozmiar))

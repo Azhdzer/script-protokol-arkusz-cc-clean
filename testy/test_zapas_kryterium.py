@@ -106,18 +106,18 @@ class TestWybierzOkno(unittest.TestCase):
 
 class TestOznaczenieAlternatywy(unittest.TestCase):
 
-    def test_jasno_bez_pogrubienia_z_dopiskiem(self):
+    def test_jasno_bez_pogrubienia_i_bez_dopisku(self):
         ws = openpyxl.Workbook().active
         for r in range(1, 12):
             for c in range(1, 4):
                 ws.cell(r, c).value = r
-        with mock.patch.object(G, "ZAPAS_STABILNOSCI_PROC", 20.0), redirect_stdout(io.StringIO()):
+        with mock.patch.object(G, "ZAPAS_STABILNOSCI_PROC", 20.0), redirect_stdout(io.StringIO()) as log:
             G._oznacz_alternatywe(ws, (0.06, [3, 4, 5, 6, 7], 0.195), 3)
         for r in range(5, 10):
             self.assertEqual(ws.cell(r, 1).fill.fgColor.rgb[-6:], "E2EFDA")
             self.assertFalse(ws.cell(r, 1).font.bold)
-        self.assertIn("Alternatywa", ws.cell(5, 5).value)
-        self.assertIn("6%", ws.cell(5, 5).value)
+        self.assertEqual(ws.max_column, 3)          # sam kolor, bez dopisku obok
+        self.assertIn("6%", log.getvalue())         # procenty kryterium tylko w logu
 
 
 if __name__ == "__main__":

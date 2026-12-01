@@ -1855,17 +1855,13 @@ def _oznacz_blok(ws, data, start_idx, end_idx, rep_indices, n_cols,
 
 def _oznacz_alternatywe(ws, alternatywa, n_cols):
     """
-    Najlepsze wg kryterium okno, gdy wybrano pozniejsze: jasna zielen, bez pogrubienia,
-    z dopiskiem obok — do recznej zamiany. Nie idzie do protokolu.
+    Najlepsze wg kryterium okno, gdy wybrano pozniejsze: jasna zielen, bez pogrubienia —
+    do recznej zamiany. Nie idzie do protokolu. W arkuszu sam kolor (bez dopisku obok),
+    procenty kryterium sa w logu.
     """
     najlepsza, okno, wybrana = alternatywa
     for i in okno:
         _apply_fill(ws, 2 + i, FILL_LIGHT, n_cols)
-    kom = ws.cell(row=2 + okno[0], column=n_cols + 2)
-    kom.value = (f"Alternatywa: najstabilniejsze okno, {najlepsza:.0%} kryterium (wybrano pozniejsze, "
-                 f"{wybrana:.0%})")
-    fo = kom.font
-    kom.font = Font(name=fo.name, size=fo.size, italic=True, color='548235')
     print(f"    Alternatywa (najstabilniejsze okno, {najlepsza:.0%} kryterium): wiersze Excel "
           f"{2 + okno[0]}–{2 + okno[-1]}; wybrano pozniejsze okno ({wybrana:.0%} kryterium).")
 

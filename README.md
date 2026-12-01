@@ -156,7 +156,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5048 | 154 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5044 | 154 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
@@ -418,7 +418,7 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
   wyżej): z okien spełniających kryterium, których
   średni rozrzut (K, dla punktu temperatury L) jest najwyżej o zapas większy od najlepszego, brane jest
   NAJPÓŹNIEJSZE — przyrząd ma więcej czasu, by dojść do nastaw. Najlepsze okno zostaje jasno zaznaczone
-  (bez pogrubienia, nie do protokołu) z dopiskiem „Alternatywa…”. Zlecenie 232, 37 °C / 65 %: 13:53–13:57
+  (bez pogrubienia, nie do protokołu) — sam kolor, procenty kryterium w logu. Zlecenie 232, 37 °C / 65 %: 13:53–13:57
   (K śr. 0,11) zamiast 12:15–12:19 (0,06). 0 = zachowanie sprzed zmiany.
 - **Korekta nastawy T to nadal ten sam punkt** (`OBS_KOREKTA_T`, domyślnie 0,5 °C): operator podciąga nastawę
   (37 → 37,3 → 37,5 → 37,4), żeby lepiej trafić w punkt — wcześniej każda taka zmiana kończyła punkt i okno
