@@ -75,6 +75,7 @@ KONTRAKT = {
         ("OBS_KOREKTA_T",  "m.TOL_KOREKTY_NASTAWY_T", "0.3", "0.3", "0.5"),
         ("OBS_SPOKOJNE_OKNO", "m.SPOKOJNE_OKNO_PROC", "40", "40.0", "50.0"),
         ("OBS_ZAPAS_STAB", "m.ZAPAS_STABILNOSCI_PROC", "35", "35.0", "20.0"),
+        ("OBS_NARASTANIE", "m.NARASTANIE_PROC", "30", "30.0", "20.0"),
         ("OBS_SPOKOJ_PO", "m.SPOKOJ_PO_OKNIE", "9", "0:09:00", "0:07:00"),
         # --- suszenie ---
         ("OBS_SUSZ_T_MIN",  "m.SUSZENIE_T_ZAKRES[0]", "18.5", "18.5", "21.0"),

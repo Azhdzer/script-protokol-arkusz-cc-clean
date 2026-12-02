@@ -278,6 +278,12 @@ _OBSERWACJA = [
        opis="Gdy zadne okno nie jest spokojne: najpozniejsze z okien o tyle % kryterium "
             "gorszych od najstabilniejszego. Razem z 'Okno uznawane za spokojne' = 0 wybiera "
             "dokladnie najstabilniejsze okno punktu."),
+    _U("OBS_NARASTANIE", "Okno na zboczu — wzrost rozrzutu", "liczba", 20.0, "obs",
+       grupa="Okno analizy", przyrostek=" % kryterium", minimum=0.0, maksimum=100.0, krok_wart=5.0,
+       opis="Okno, w ktorym (razem z czasem spokoju po nim) rozrzut rosnie o wiecej niz "
+            "tyle % kryterium wzgledem startu okna, stoi na poczatku zmiany w komorze — "
+            "odpada, gdy sa inne okna. Np. rowno do 22:05, potem dolek RH: okno konczy "
+            "sie przed dolkiem, a nie w nim."),
     _U("OBS_PROG_RH", "Widelki wejscia — wilgotnosc", "liczba", 3.0, "obs",
        poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" %",
        minimum=0.0, maksimum=100.0,

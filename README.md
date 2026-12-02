@@ -148,7 +148,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `analizuj_excele.py` | 1950 | 57 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 101 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1311 | 57 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 781 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `cc_config.py` | 787 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
@@ -156,13 +156,13 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5044 | 154 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5068 | 155 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1026 testów | 57 plików `test_*.py` (unittest) |
+| `testy/` | — | 1030 testów | 57 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -224,7 +224,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1026 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1030 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -292,6 +292,12 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: okno nie na zboczu** (`OBS_NARASTANIE`, 20 % kryterium; zlecenie 243, 01.12, 60,4 °C / 91,5 %):
+  równo do 22:07, potem dołek RH; rozrzuty do 22:17 mieściły się w 50 % kryterium, więc 22:06–22:10 uchodziło
+  za spokojne i jako najpóźniejsze szło do protokołu. Okno, w którym ocena (okno + 7 min) przewyższa rozrzut
+  na starcie okna o więcej niż 20 % kryterium, odpada, gdy są inne → 21:57–22:01. Na 70 punktach z lokalnych TXT
+  zmienia 6: ten, dwa podobne dołki (18.11 60,6/93 i 01.12 60,4/25,5: okno 3–4 min wcześniej) i trzy o 1 min;
+  25/25,5 z 11.11 bez zmian. Log: `[Stabilnosc] pomijam okna na zboczu`.
 - **Wykresy punktów w obserwacji** ([`cc_wykresy.py`](cc_wykresy.py), `OBS_WYKRESY`): na prawo od każdego punktu
   mini‑wykres — 35 min przed oknem i do 30 min po nim (najwyżej 5 min za zmianą nastawy), 5 wierszy do protokołu
   to kropki (zielone / pomarańczowe), linia przerywana = zmiana nastawy. Punkt z wilgotnością → %RH wzorca,

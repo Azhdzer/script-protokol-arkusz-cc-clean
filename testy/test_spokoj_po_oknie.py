@@ -56,14 +56,16 @@ class TestZerwaniePrzedZmianaNastawy(unittest.TestCase):
         dane = punkt(K_243, L_243)
         reps, powod, log = segment(dane)
         self.assertIsNone(powod)
-        # 7 min po oknie (do 14:09) najwyzej 50 % kryterium; o 14:10 rozrzut to juz 90 %.
-        self.assertEqual(godz(dane, reps), ["13:58", "13:59", "14:00", "14:01", "14:02"])
+        # 7 min po oknie najwyzej 50 % kryterium; o 14:10 rozrzut to juz 90 %. 13:58-14:02
+        # tez by sie zmiescilo, ale do 14:09 rozrzut rosnie z 20 do 50 % — zbocze
+        # (OBS_NARASTANIE); w danych 243 z TXT okno zostaje 13:59-14:02.
+        self.assertEqual(godz(dane, reps), ["13:56", "13:57", "13:58", "13:59", "14:00"])
         self.assertIn("traci stabilnosc o 14:11", log)
 
     def test_bez_spokoju_wraca_stary_blad(self):
         dane = punkt(K_243, L_243)
         with mock.patch.object(G, "SPOKOJ_PO_OKNIE", datetime.timedelta(0)), \
-                mock.patch.object(G, "SPOKOJNE_OKNO_PROC", 100.0):
+                mock.patch.object(G, "SPOKOJNE_OKNO_PROC", 100.0),                 mock.patch.object(G, "NARASTANIE_PROC", -1):
             self.assertEqual(godz(dane, segment(dane)[0])[-1], "14:10")
 
     def test_bez_zerwania_najpozniejsze_okno(self):
@@ -90,6 +92,48 @@ class TestZerwaniePrzedZmianaNastawy(unittest.TestCase):
         self.assertIsNone(powod)
         self.assertEqual(len(reps), 5)
         self.assertIn("[UWAGA]", log)
+
+
+class TestOknoNaZboczu(unittest.TestCase):
+    """
+    Zlecenie 243, 01.12, 60,4 °C / 91,5 %RH (prog K 0,45), nastawa zmieniona o 22:22.
+    Rowno do 22:07, potem dolek RH: rozrzuty rosna, ale do 22:17 zostaja w 50 % kryterium,
+    wiec okno 22:06-22:10 uchodzilo za spokojne i jako najpozniejsze trafialo do protokolu.
+    """
+
+    T = datetime.datetime(2026, 12, 1, 21, 30)
+    K = [0.03] * 38 + [0.04, 0.10, 0.15] + [0.18] * 8 + [0.20, 0.23, 0.25]
+    L = [0.01] * 38 + [0.03, 0.04, 0.05] + [0.05] * 7 + [0.06, 0.07, 0.08, 0.08]
+
+    def dane(self):
+        return [(self.T + datetime.timedelta(minutes=i), 60.4, 91.5, self.K[i], self.L[i], 60.4, 91.5)
+                for i in range(len(self.K))]
+
+    def test_okno_przed_dolkiem(self):
+        dane = self.dane()
+        reps, powod, log = segment(dane)
+        self.assertIsNone(powod)
+        self.assertEqual(godz(dane, reps)[0], "21:57")
+        self.assertEqual(godz(dane, reps)[-1], "22:01")
+        self.assertIn("na zboczu", log)
+
+    def test_bez_reguly_okno_na_zboczu(self):
+        dane = self.dane()
+        with mock.patch.object(G, "NARASTANIE_PROC", -1):
+            self.assertEqual(godz(dane, segment(dane)[0])[0], "22:06")
+
+    def test_rowny_szum_nie_jest_zboczem(self):
+        """L skacze 0,01 <-> 0,02 (krok rozdzielczosci) — to nie zmiana, okno z konca."""
+        dane = punkt([0.03] * 60, [0.01, 0.02] * 30)
+        _r, _p, log = segment(dane)
+        self.assertEqual(godz(dane, _r)[-1], "14:24")
+        self.assertNotIn("na zboczu", log)
+
+    def test_same_zbocza_zostaja(self):
+        """Gdy kazde okno lezy na zboczu, nic nie odpada (lepsze to niz brak punktu)."""
+        dane = punkt([0.02 + 0.006 * i for i in range(40)], [0.01] * 40)
+        reps, powod, _log = segment(dane)
+        self.assertEqual(len(reps), 5)
 
 
 class TestNiestabilnosc(unittest.TestCase):

@@ -105,6 +105,11 @@ SPOKOJ_PO_OKNIE = C.minuty("OBS_SPOKOJ_PO", datetime.timedelta(minutes=7))
 # Oba 0 = dokladnie najstabilniejsze okno punktu.
 SPOKOJNE_OKNO_PROC = C.liczba("OBS_SPOKOJNE_OKNO", 50.0)
 ZAPAS_STABILNOSCI_PROC = C.liczba("OBS_ZAPAS_STAB", 20.0)
+# Okno na poczatku zmiany: rozrzut w oknie i 7 min po nim wiekszy niz na starcie okna
+# (15 min przed nim) o wiecej niz tyle % kryterium = komora juz schodzi z nastaw.
+# Takie okna odpadaja, gdy sa inne (zlecenie 243, 01.12, 60,4 °C / 91,5 %: rowno do 22:05,
+# potem dolek RH — wybrane bylo 22:06-22:10, na zboczu).
+NARASTANIE_PROC = C.liczba("OBS_NARASTANIE", 20.0)
 # zakres T [°C] charakterystyczny dla suszenia
 SUSZENIE_T_ZAKRES = (C.liczba("OBS_SUSZ_T_MIN", 21.0), C.liczba("OBS_SUSZ_T_MAX", 27.0))
 SUSZENIE_RH_MAX   = C.liczba("OBS_SUSZ_RH_MAX", 50.0)  # max RH [%] — ponizej tej wartosci punkt moze byc suszeniem
@@ -1613,6 +1618,24 @@ def _wybierz_okno(kandydaci, zapas, alternatywa=None, spokojne=0.0):
     return wybrane
 
 
+def _bez_narastania(kandydaci, score_fn, data):
+    """
+    Odrzuca okna na zboczu: ocena (okno + SPOKOJ_PO_OKNIE) wyzsza od rozrzutu na
+    starcie okna o wiecej niz NARASTANIE_PROC % kryterium. Rozrzut na starcie patrzy
+    15 min wstecz, wiec w rownym (nawet szumiacym) odcinku obie wartosci sa podobne,
+    a gdy komora zaczyna uciekac — ocena rosnie. Gdy odpadlyby wszystkie, zostaja wszystkie.
+    """
+    if not kandydaci or NARASTANIE_PROC is None or NARASTANIE_PROC < 0:
+        return kandydaci
+    rowne = [(s, o) for s, o in kandydaci
+             if s - (score_fn(o[0]) or 0.0) <= NARASTANIE_PROC / 100.0 + 1e-9]
+    if rowne and len(rowne) < len(kandydaci):
+        ost = max((o for s, o in kandydaci if (s, o) not in rowne), key=lambda o: o[0])
+        print(f"      [Stabilnosc] pomijam okna na zboczu (rozrzut rosnie o > {NARASTANIE_PROC:g} % "
+              f"kryterium), ostatnie od {data[ost[0]][0]:%H:%M}.")
+    return rowne or kandydaci
+
+
 def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, alternatywa=None,
                            prog=None):
     """
@@ -1702,6 +1725,7 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
         return wynik
 
     kandydaci = _kandydaci(True)
+    kandydaci = _bez_narastania(kandydaci, score_fn, data)
     if not kandydaci and prog is not None:
         # Nie ma okna, po ktorym komora stala spokojnie — najspokojniejsze z reszty.
         kandydaci = _kandydaci(True, z_prog=False)
