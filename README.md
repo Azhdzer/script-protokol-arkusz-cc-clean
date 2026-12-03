@@ -42,12 +42,14 @@ flowchart LR
   K5 --> SW
   PROT -. z powtórzeniami .-> K6["6 · Arkusze porównawcze<br/>generuj_porownanie.py"]
   K6 --> POR[("Etap_6_porownanie/<br/>arkusze ze wszystkimi punktami")]
+  ARK -. komplety w podfolderach .-> K6b["6b · Porównanie wyników<br/>porownaj_wyniki.py"]
+  K6b --> PWY[("Etap_6b_porownanie_wynikow/<br/>porównanie wyników.xlsx")]
   classDef in fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
   classDef xf fill:#fef3c7,stroke:#d97706,color:#7c2d12;
   classDef out fill:#dcfce7,stroke:#16a34a,color:#14532d;
   class LOG,TXT,PZ,POM in
-  class K1,K2,K2b,K3,K4,K5,K6 xf
-  class WYN,OBS,PROT,ARK,SW,POR out
+  class K1,K2,K2b,K3,K4,K5,K6,K6b xf
+  class WYN,OBS,PROT,ARK,SW,POR,PWY out
 ```
 
 | Krok | Wejście | Wynik |
@@ -59,6 +61,7 @@ flowchart LR
 | **4 · Warunki** | protokół, Pom. nr 9 | t/RH pomieszczenia (F/G) dla każdego punktu |
 | **5 · Świadectwa z arkuszy** | uzupełnione arkusze w `Etap_5_ark_obl_to_word/` | świadectwa obok arkuszy |
 | **6 · Arkusze porównawcze** | protokół(y) z powtórzeniami i przekładkami w `Etap_6_porownanie/`, szablon z kroku 3 | w tym samym folderze — arkusz na przyrząd z zakładką dla KAŻDEGO powtórzenia, bez świadectw |
+| **6b · Porównanie wyników** | komplety gotowych arkuszy obliczeniowych, każdy w swoim podfolderze `Etap_6b_porownanie_wynikow/` (np. `1 CC-04`, `2 CC`) | `<zlecenie> - porównanie wyników.xlsx` — „Wyniki” każdego przyrządu obok siebie, kilka przyrządów na stronę A4 |
 
 Typy przyrządów w kroku 3: **termohigrometr / termometr**, **przetwornik** (wyjście mA/V: t, RH, t + RH),
 **przyrząd z wyświetlaczem i wyjściem** (jeden arkusz `TH + Przetwornik`, świadectwo z pięcioma tabelami).
@@ -146,9 +149,9 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | Plik | Linie | Funkcje | Rola |
 |---|---:|---:|---|
 | `analizuj_excele.py` | 2018 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
-| `app_entry.py` | 101 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
-| `app_gui.py` | 1311 | 57 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 787 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `app_entry.py` | 104 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
+| `app_gui.py` | 1426 | 63 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
+| `cc_config.py` | 800 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
@@ -159,10 +162,11 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `generuj_obserwacje.py` | 5103 | 156 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
+| `porownaj_wyniki.py` | 844 | 45 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1047 testów | 59 plików `test_*.py` (unittest) |
+| `testy/` | — | 1069 testów | 60 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -187,11 +191,12 @@ uruchomienie `python generuj_obserwacje.py` bez panelu działa jak dawniej.
 
 | Prefiks | Zakres | Przykłady |
 |---|---|---|
-| `CC_WORKER` | tryb exe | `analiza` / `obserwacje` / `protokol_obs` / `arkusze` / `warunki` / `swiadectwa` / `porownanie` / (puste = GUI) |
+| `CC_WORKER` | tryb exe | `analiza` / `obserwacje` / `protokol_obs` / `arkusze` / `warunki` / `swiadectwa` / `porownanie` / `porownanie_wynikow` / (puste = GUI) |
 | `CC_*` | wspólne | `CC_FOLDER`, `CC_PROTOKOL`, `CC_SZABLON`, `CC_PZ_FOLDER`, `CC_ZESTAWIENIE` |
 | `ANL_*` | krok 1 — analiza | `ANL_PLIKI`, `ANL_INPUT`, `ANL_OUTPUT`, `ANL_DEBUG` |
 | `OBS_*` | krok 2 — obserwacja | `OBS_TXT_FILES`, `OBS_PODPIS`, `OBS_STAB_PO_RH`, `OBS_PROG_T`, `OBS_KOREKTA_ZEGARA`, `OBS_FOTO`, `OBS_FOTO_ZRODLO`, `OBS_FOTO_CEL`, … |
 | `POR_*` | krok 6 — arkusze porównawcze | `POR_PROTOKOLY`, `POR_SZABLON`, `POR_PRZYRZADY`, `POR_SZARE`, `POR_FOLDER` |
+| `PW_*` | krok 6b — porównanie wyników | `PW_FOLDER` |
 | `GEN_*` | krok 3 — arkusze/Word | `GEN_EXCEL`, `GEN_WORD`, `GEN_POMIJAJ_PUSTE`, `GEN_NR_SW`, `GEN_NR_SW_WG_EWID`, `GEN_K18_CC`, `GEN_PODPIS_1`, `GEN_MAP_CC04`, `GEN_KOLOR_AKT`, … |
 
 Konwersję typów robią helpery `cc_config.flaga / liczba / calk / tekst / minuty /
@@ -224,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1047 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1069 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -292,6 +297,17 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 6b · Porównanie wyników** ([`porownaj_wyniki.py`](porownaj_wyniki.py), zlecenie 243: te same
+  przyrządy liczone z protokołu CC-04 i z protokołu CC). Każdy komplet arkuszy obliczeniowych idzie do
+  osobnego podfolderu `Etap_6b_porownanie_wynikow/` (`1 CC-04`, `2 CC` — numer ustala kolejność kolumn).
+  Wynik `243_LA_TH_2026 - porównanie wyników.xlsx`: dla każdego przyrządu pasek z nr fabrycznym
+  i ewidencyjnym, pod nim tabele zakładki „Wyniki” (B:I i O:R) obu arkuszy obok siebie, wiersze wyrównane
+  po punkcie (nazwa zakładki), bez wierszy #ARG!; histereza i odległość od czujnika pod tabelami. Przyrządy
+  jeden pod drugim, A4 pionowo — 3 przyrządy na stronę, przyrząd nie jest dzielony między strony (stała
+  skala + ręczne podziały). Przyrządy łączone po nr fabrycznym z G6 zakładki (bez niego — z nazwy pliku).
+  Arkusze czytane bez Excela (wartości zapisane przy ostatnim zapisie). Podfoldery zamiast wyboru
+  protokołów: CC-04_t i CC dają te same nazwy kopii (`… - 3 - 84189719 - 2125-DW-T.xlsx`), więc krok 3
+  drugiego nadpisał w folderze głównym arkusze pierwszego — po nazwie nie da się ustalić, skąd jest plik.
 - **Krok 2: zmiana nastawy RH nie dzieli punktu, gdy nie ma higrometru** (zlecenie 258, same termometry Efento):
   8,3 °C najpierw z RH 30 % (99 min), potem z wyłączoną wilgotnością, RH 0 (82 min). Zmiana RH kończyła
   punkt, oba odcinki były krótsze niż 2 h i punkt 8 °C nie trafiał do obserwacji, choć temperatura stała 3 h.

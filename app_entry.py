@@ -12,6 +12,7 @@ CC_WORKER, ktora ustawia panel GUI przed uruchomieniem podprocesu:
     CC_WORKER=warunki     -> wypelnij_warunki.main()
     CC_WORKER=swiadectwa  -> generuj_swiadectwa.main()
     CC_WORKER=porownanie  -> generuj_porownanie.main()
+    CC_WORKER=porownanie_wynikow -> porownaj_wyniki.main()  (krok 6b)
     (brak zmiennej)       -> uruchom panel GUI (app_gui.main())
 
 Dzieki temu GUI moze uruchamiac ten SAM exe jako worker, bez potrzeby
@@ -49,6 +50,8 @@ def _run_worker(mode: str) -> int:
         import generuj_swiadectwa as m
     elif mode == "porownanie":
         import generuj_porownanie as m
+    elif mode == "porownanie_wynikow":
+        import porownaj_wyniki as m
     else:
         print(f"[app_entry] Nieznany tryb workera: {mode!r}", file=sys.stderr)
         return 2

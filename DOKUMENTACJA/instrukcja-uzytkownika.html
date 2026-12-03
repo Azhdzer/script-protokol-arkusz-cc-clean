@@ -68,7 +68,7 @@
   <h1>Generator arkuszy i protokołów<br>wzorcowania CC / CC‑04</h1>
   <div class="st">Instrukcja użytkownika i opis działania — od logów przyrządów do świadectw wzorcowania.</div>
   <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>17</b><span>modułów Python</span></div><div class="stat"><b>20 322</b><span>linii kodu</span></div><div class="stat"><b>703</b><span>funkcji</span></div><div class="stat"><b>105</b><span>ustawień w panelu</span></div><div class="stat"><b>1047</b><span>testów (59 plików)</span></div><div class="stat"><b>7</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 297</b><span>linii kodu</span></div><div class="stat"><b>754</b><span>funkcji</span></div><div class="stat"><b>106</b><span>ustawień w panelu</span></div><div class="stat"><b>1069</b><span>testów (60 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
   <div class="meta">
     <b>Wersja 2.0</b> · listopad 2026 · opracował Artsiom Azhdzer<br>
@@ -817,6 +817,10 @@ flowchart TD
 <tr><td><span class='muted'>Dane wejsciowe</span><br><b>Szablon arkusza obliczeniowego</b></td><td><code>POR_SZABLON</code></td><td>xxx_LA_TH_2026 - ILAJ 5.4_11#21 - Wzór ark. obl.Wer.12 z 17.06.2026 - 1 - RH (CC).xlsx</td><td>Ten sam szablon co w kroku 3 (zwykly termohigrometr). Szablonu skrypt nie zmienia — kazdy arkusz to jego kopia.</td></tr>
 <tr><td><span class='muted'>Zakres</span><br><b>Tylko przyrzady</b></td><td><code>POR_PRZYRZADY</code></td><td>—</td><td>Puste = wszystkie z odczytami. Np. &#x27;2, 5, 21-24&#x27; (numery ze Strony 2) albo numery fabryczne / ewidencyjne. Kazdy przyrzad to osobny arkusz z kilkunastoma zakladkami — przy 39 przyrzadach krok trwa dlugo.</td></tr>
 <tr><td><span class='muted'>Zakres</span><br><b>Uwzglednij szare komorki</b></td><td><code>POR_SZARE</code></td><td>wł.</td><td>Wlaczone = punkty wyszarzone dla przyrzadu tez dostaja zakladke (szara karta) — do porownania. Szara wilgotnosc w punkcie samej temperatury jest zawsze pomijana.</td></tr>
+</tbody></table>
+<h3 id="ust-porown_wyn">6b · Porównanie wyników <span class="muted">— Komplety arkuszy obliczeniowych w podfolderach (np. CC-04 i CC)  -&gt;  jeden Excel: &#x27;Wyniki&#x27; kazdego przyrzadu obok siebie, kilka przyrzadow na strone A4</span></h3>
+<table class="ust"><thead><tr><th>Grupa / ustawienie</th><th>Zmienna</th><th>Domyślnie</th><th>Opis</th></tr></thead><tbody>
+<tr><td><span class='muted'>Dane wejsciowe</span><br><b>Folder kroku 6b</b></td><td><code>PW_FOLDER</code></td><td>Etap_6b_porownanie_wynikow</td><td>W nim podfolder na kazdy komplet arkuszy obliczeniowych (np. &#x27;1 CC-04&#x27;, &#x27;2 CC&#x27;) — podfolder to kolumna porownania. Tu powstaje &#x27;&lt;zlecenie&gt; - porównanie wyników.xlsx&#x27;.</td></tr>
 </tbody></table>
 <!-- /AUTO:ustawienia -->
 

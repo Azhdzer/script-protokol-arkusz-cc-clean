@@ -218,6 +218,10 @@ KONTRAKT = {
         ("POR_FOLDER", "m.FOLDER_WYJ", "Por_X",
          os.path.join(BAZA, "Por_X"), os.path.join(BAZA, "Etap_6_porownanie")),
     ],
+    "porownaj_wyniki": [
+        ("PW_FOLDER", "m.FOLDER_POROWNANIA", "Pw_X",
+         os.path.join(BAZA, "Pw_X"), os.path.join(BAZA, "Etap_6b_porownanie_wynikow")),
+    ],
 }
 
 # Ustawienia, ktorych nie da sie sprawdzic przez stala modulu — dzialaja dopiero
@@ -246,7 +250,7 @@ class TestPokrycie(unittest.TestCase):
         zrodla = ""
         for plik in ("analizuj_excele.py", "generuj_obserwacje.py",
                      "generuj_arkusze.py", "wypelnij_warunki.py", "generuj_swiadectwa.py",
-                     "generuj_porownanie.py", "app_gui.py"):
+                     "generuj_porownanie.py", "porownaj_wyniki.py", "app_gui.py"):
             with open(os.path.join(KORZEN, plik), encoding="utf-8") as f:
                 zrodla += f.read()
         for env in C.WG_ENV:

@@ -50,6 +50,9 @@ KROKI = [
      "Gotowe arkusze obliczeniowe z folderu  ->  swiadectwa Word (jak w kroku 3)"),
     ("porown",        "6 · Arkusze porównawcze",
      "Protokol(y) z powtorzeniami  ->  arkusze ze WSZYSTKIMI punktami do porownania (bez swiadectw)"),
+    ("porown_wyn",    "6b · Porównanie wyników",
+     "Komplety arkuszy obliczeniowych w podfolderach (np. CC-04 i CC)  ->  jeden Excel: "
+     "'Wyniki' kazdego przyrzadu obok siebie, kilka przyrzadow na strone A4"),
 ]
 
 PODSTAWOWY  = "podstawowy"
@@ -645,7 +648,17 @@ _POROWNANIE = [
             "pomijana."),
 ]
 
-USTAWIENIA = _WSPOLNE + _ANALIZA + _OBSERWACJA + _OBSERWACJA_POPRAWIONA + _ARKUSZE + _WARUNKI + _SWIADECTWA + _POROWNANIE
+# ── KROK 6b — porownaj_wyniki.py ─────────────────────────────────────────────
+_POROWNANIE_WYNIKOW = [
+    _U("PW_FOLDER", "Folder kroku 6b", "folder", "Etap_6b_porownanie_wynikow", "porown_wyn",
+       grupa="Dane wejsciowe",
+       opis="W nim podfolder na kazdy komplet arkuszy obliczeniowych (np. '1 CC-04', "
+            "'2 CC') — podfolder to kolumna porownania. Tu powstaje "
+            "'<zlecenie> - porównanie wyników.xlsx'."),
+]
+
+USTAWIENIA = (_WSPOLNE + _ANALIZA + _OBSERWACJA + _OBSERWACJA_POPRAWIONA + _ARKUSZE + _WARUNKI
+              + _SWIADECTWA + _POROWNANIE + _POROWNANIE_WYNIKOW)
 WG_ENV = {u.env: u for u in USTAWIENIA}
 
 

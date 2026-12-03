@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 import cc_config as C
+import cc_kopia
 from cc_widgets import (
     Pole, ListaPlikow, WidokLogu, PanelWynikow, WierszKontrolny, SiatkaKart,
     nazwy_arkuszy,
@@ -66,6 +67,8 @@ URUCHAMIALNE = {
     "swiad":   ("5 · Świadectwa z arkuszy", "swiadectwa", "generuj_swiadectwa.py"),
     # Arkusze ze wszystkimi powtorzeniami punktow — do porownania, bez swiadectw.
     "porown":  ("6 · Arkusze porównawcze", "porownanie", "generuj_porownanie.py"),
+    # Wyniki gotowych arkuszy z kilku kompletow obok siebie — do wydruku.
+    "porown_wyn": ("6b · Porównanie wyników", "porownanie_wynikow", "porownaj_wyniki.py"),
 }
 
 # Ustawienia kroku 2 pokazywane WEWNATRZ karty "Dane wejsciowe", tuz pod lista
@@ -199,6 +202,7 @@ class Okno(QMainWindow):
         self.lista_logow.odswiez(zachowaj=self.wartosci.get("ANL_PLIKI") or [])
         self.lista_porown.odswiez(zachowaj=self.wartosci.get("POR_PROTOKOLY") or [])
         self.lista_txt_popr.odswiez(zachowaj=self.wartosci.get("POPR_TXT") or [])
+        self._odswiez_komplety()
         for wiersz in self.kontrolne:
             wiersz.odswiez()
 
@@ -281,6 +285,7 @@ class Okno(QMainWindow):
         self.stos.addWidget(self._strona_warunki())
         self.stos.addWidget(self._strona_swiadectwa())
         self.stos.addWidget(self._strona_porownanie())
+        self.stos.addWidget(self._strona_porownanie_wynikow())
         self.stos.addWidget(self._strona_zaawansowane())
         return self.stos
 
@@ -305,6 +310,8 @@ class Okno(QMainWindow):
             self._odswiez_obserwacje_poprawiona()
         elif klucz == "porown":
             self.lista_porown.odswiez()
+        elif klucz == "porown_wyn":
+            self._odswiez_komplety()
 
     def _przewijalna(self):
         """Zwraca (scroll, layout) — kazda strona kroku jest przewijalna."""
@@ -706,6 +713,100 @@ class Okno(QMainWindow):
         lay.addStretch(1)
         return strona
 
+    # ── strona: porownanie wynikow (krok 6b) ─────────────────────────────
+    def _folder_porownania_wynikow(self):
+        f = str(self.wartosci.get("PW_FOLDER") or "Etap_6b_porownanie_wynikow")
+        return f if os.path.isabs(f) else os.path.join(self.folder, f)
+
+    def komplety_6b(self):
+        """
+        Podfoldery folderu kroku 6b: [(nazwa, liczba plikow Excela)] w kolejnosci
+        kolumn porownania; None, gdy folderu nie ma. (Jak porownaj_wyniki.komplety —
+        tutaj bez importu skryptu, ktory ciagnie za soba xlwings.)
+        """
+        folder = self._folder_porownania_wynikow()
+        if not os.path.isdir(folder):
+            return None
+
+        def naturalnie(s):
+            return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
+        wynik = []
+        for e in os.scandir(folder):
+            # 'kopie_zapasowe': tam laduje poprzedni wynik porownania — to nie komplet.
+            if (e.is_dir() and not e.name.startswith((".", "~", "_"))
+                    and e.name.lower() != cc_kopia.FOLDER_KOPII.lower()):
+                try:
+                    n = sum(1 for x in os.scandir(e.path) if x.is_file()
+                            and x.name.lower().endswith((".xlsx", ".xlsm"))
+                            and not x.name.startswith("~$"))
+                except OSError:
+                    n = 0
+                wynik.append((e.name, n))
+        return sorted(wynik, key=lambda x: naturalnie(x[0]))
+
+    def _odswiez_komplety(self):
+        if not hasattr(self, "lbl_komplety"):
+            return
+        kompl = self.komplety_6b()
+        if kompl is None:
+            tekst = ("Folderu kroku 6b jeszcze nie ma — 'Otworz folder kroku 6b' go utworzy.")
+        elif not kompl:
+            tekst = ("Brak podfolderow. Utworz po jednym na komplet arkuszy "
+                     "(np. '1 CC-04' i '2 CC') i wloz do nich arkusze obliczeniowe.")
+        else:
+            tekst = "Kolumny porownania (od lewej):\n" + "\n".join(
+                f"  {i}.  {n} — {k} plik(ow) Excela" for i, (n, k) in enumerate(kompl, 1))
+        self.lbl_komplety.setText(tekst)
+
+    def _otworz_folder_6b(self):
+        folder = self._folder_porownania_wynikow()
+        try:
+            os.makedirs(folder, exist_ok=True)
+            os.startfile(folder)
+        except OSError as e:
+            self.lbl_stan.setText(f"Nie moge otworzyc folderu kroku 6b: {e}")
+        self._odswiez_komplety()
+
+    def _strona_porownanie_wynikow(self):
+        strona, lay = self._strona_kroku("porown_wyn")
+        self._dodaj_pola(lay, C.dla_kroku("porown_wyn", C.PODSTAWOWY))
+        if "PW_FOLDER" in self.pola:
+            self.pola["PW_FOLDER"].zmienione.connect(lambda *_: self._odswiez_komplety())
+        karta, kl = self._karta("Komplety arkuszy")
+        op = QLabel("Kazdy komplet arkuszy obliczeniowych (np. z protokolu CC-04 i z protokolu "
+                    "CC) wloz do OSOBNEGO podfolderu folderu kroku 6b. Podfolder = kolumna "
+                    "porownania; numer z przodu nazwy ('1 CC-04', '2 CC') ustala tylko "
+                    "kolejnosc kolumn. Przyrzady sa laczone po nr fabrycznym, wynik: "
+                    "'<zlecenie> - porównanie wyników.xlsx' w folderze kroku 6b — kazdy przyrzad "
+                    "z nr fabrycznym i ewidencyjnym, tabele 'Wyniki' obok siebie, kilka "
+                    "przyrzadow na strone A4.")
+        op.setObjectName("OpisPola")
+        op.setWordWrap(True)
+        kl.addWidget(op)
+        kl.addWidget(self._linia())
+        self.lbl_komplety = QLabel("—")
+        self.lbl_komplety.setObjectName("OpisPola")
+        self.lbl_komplety.setWordWrap(True)
+        self.lbl_komplety.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        kl.addWidget(self.lbl_komplety)
+        rzad = QHBoxLayout()
+        b_otw = QPushButton("Otworz folder kroku 6b")
+        b_otw.setObjectName("Ghost")
+        b_otw.setCursor(Qt.PointingHandCursor)
+        b_otw.clicked.connect(lambda: self._otworz_folder_6b())
+        b_ods = QPushButton("Odswiez")
+        b_ods.setObjectName("Ghost")
+        b_ods.setCursor(Qt.PointingHandCursor)
+        b_ods.clicked.connect(lambda: self._odswiez_komplety())
+        rzad.addWidget(b_otw, 0)
+        rzad.addWidget(b_ods, 0)
+        rzad.addStretch(1)
+        kl.addLayout(rzad)
+        lay.addWidget(karta)
+        lay.addStretch(1)
+        self._odswiez_komplety()
+        return strona
+
     # ── strona: zaawansowane ─────────────────────────────────────────────
     def _strona_zaawansowane(self):
         scroll, lay = self._przewijalna()
@@ -939,6 +1040,20 @@ class Okno(QMainWindow):
                 nazwa = nazwa.strip()
                 if nazwa and not os.path.exists(os.path.join(self.folder, nazwa)):
                     p.append(f"Brak pliku linkowanego w folderze roboczym: {nazwa}")
+        if "porown_wyn" in kroki:
+            kompl = self.komplety_6b()
+            if kompl is None:
+                p.append(f"Brak folderu kroku 6b: {self._folder_porownania_wynikow()}")
+            elif not kompl:
+                p.append("W folderze kroku 6b nie ma podfolderow — kazdy komplet arkuszy "
+                         "wloz do osobnego podfolderu (np. '1 CC-04', '2 CC').")
+            else:
+                puste = [n for n, k in kompl if k == 0]
+                if puste:
+                    p.append(f"Puste podfoldery kroku 6b: {', '.join(puste)}")
+                if sum(1 for _n, k in kompl if k) < 2:
+                    p.append("Tylko jeden podfolder z arkuszami — wyjdzie samo zestawienie "
+                             "wynikow, bez porownania.")
         if "srod" in kroki:
             pole = self.pola.get("SR_PROTOKOL")
             if pole and pole.brak_pliku():

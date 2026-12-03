@@ -56,11 +56,13 @@ class BazaOkna(unittest.TestCase):
 class TestBudowaOkna(BazaOkna):
 
     def test_ma_wszystkie_strony(self):
-        # Przygotowanie, 1, 2, 2b, 3, 4 (warunki srodowiskowe), 5, 6 (porownanie), Zaawansowane
-        self.assertEqual(self.okno.stos.count(), 9)
+        # Przygotowanie, 1, 2, 2b, 3, 4 (warunki srodowiskowe), 5, 6 (porownanie),
+        # 6b (porownanie wynikow), Zaawansowane
+        self.assertEqual(self.okno.stos.count(), 10)
 
     def test_kroki_uruchamialne_maja_status(self):
-        self.assertEqual(set(self.okno.statusy), {"analiza", "obs", "obs_popr", "ark", "srod", "swiad", "porown"})
+        self.assertEqual(set(self.okno.statusy), {"analiza", "obs", "obs_popr", "ark", "srod", "swiad", "porown",
+                                                    "porown_wyn"})
 
     def test_pola_pokrywaja_caly_rejestr(self):
         # CC_FOLDER ma wlasne miejsce w naglowku; OBS_TXT_FILES i ANL_PLIKI to
@@ -440,6 +442,47 @@ class TestPytanieONadpisanieProtokolu(BazaOkna):
     def test_bez_plikow_bez_pytania(self):
         self.okno.lista_txt.odswiez()
         self.assertTrue(self.okno._potwierdz_nadpisanie_protokolu())
+
+
+class TestKrok6b(BazaOkna):
+    """Krok 6b: kolumny porownania to podfoldery folderu kroku 6b."""
+
+    def folder_6b(self, *podfoldery, pliki=1):
+        baza = os.path.join(self.folder, "Etap_6b_porownanie_wynikow")
+        os.makedirs(baza, exist_ok=True)
+        for n in podfoldery:
+            os.makedirs(os.path.join(baza, n), exist_ok=True)
+            for i in range(pliki):
+                open(os.path.join(baza, n, f"ark {i}.xlsx"), "wb").close()
+        return baza
+
+    def test_brak_folderu(self):
+        problemy = self.okno._problemy(["porown_wyn"])
+        self.assertTrue(any("Brak folderu kroku 6b" in p for p in problemy))
+        self.assertIn("jeszcze nie ma", self.okno.lbl_komplety.text())
+
+    def test_brak_podfolderow(self):
+        self.folder_6b()
+        self.assertTrue(any("nie ma podfolderow" in p for p in self.okno._problemy(["porown_wyn"])))
+
+    def test_jeden_podfolder_to_ostrzezenie(self):
+        self.folder_6b("1 CC-04")
+        self.assertTrue(any("Tylko jeden podfolder" in p
+                            for p in self.okno._problemy(["porown_wyn"])))
+
+    def test_dwa_podfoldery_bez_zastrzezen_i_w_kolejnosci(self):
+        self.folder_6b("10 X", "2 CC", "1 CC-04", "_robocze", "kopie_zapasowe")
+        self.assertEqual(self.okno._problemy(["porown_wyn"]), [])
+        self.assertEqual([n for n, _k in self.okno.komplety_6b()], ["1 CC-04", "2 CC", "10 X"])
+        self.okno._odswiez_komplety()
+        tekst = self.okno.lbl_komplety.text()
+        self.assertLess(tekst.index("1 CC-04"), tekst.index("2 CC"))
+        self.assertNotIn("_robocze", tekst)
+        self.assertNotIn("kopie_zapasowe", tekst)
+
+    def test_pusty_podfolder(self):
+        self.folder_6b("1 CC-04", "2 CC", pliki=0)
+        self.assertTrue(any("Puste podfoldery" in p for p in self.okno._problemy(["porown_wyn"])))
 
 
 class TestKartyPrzetwornikow(unittest.TestCase):
