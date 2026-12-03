@@ -480,6 +480,14 @@ class TestKrok6b(BazaOkna):
         self.assertNotIn("_robocze", tekst)
         self.assertNotIn("kopie_zapasowe", tekst)
 
+    def test_obie_tabele_wylaczone(self):
+        self.folder_6b("1 CC-04", "2 CC")
+        self.okno.pola["PW_WILGOTNOSC"].ustaw(False)
+        self.okno.pola["PW_TEMPERATURA"].ustaw(False)
+        self.okno._zbierz()
+        self.assertTrue(any("wylaczone obie tabele" in p
+                            for p in self.okno._problemy(["porown_wyn"])))
+
     def test_pusty_podfolder(self):
         self.folder_6b("1 CC-04", "2 CC", pliki=0)
         self.assertTrue(any("Puste podfoldery" in p for p in self.okno._problemy(["porown_wyn"])))

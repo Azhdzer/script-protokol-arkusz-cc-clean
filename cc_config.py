@@ -655,6 +655,15 @@ _POROWNANIE_WYNIKOW = [
        opis="W nim podfolder na kazdy komplet arkuszy obliczeniowych (np. '1 CC-04', "
             "'2 CC') — podfolder to kolumna porownania. Tu powstaje "
             "'<zlecenie> - porównanie wyników.xlsx'."),
+    _U("PW_WILGOTNOSC", "Tabela wilgotnosci (t + RH)", "flaga", True, "porown_wyn",
+       grupa="Tabele",
+       opis="Tabela 'Wynikow' z wilgotnoscia (B:I: t, RH, tm, RHm, Δt, ΔRH, Ut, URH) "
+            "i histereza pod nia."),
+    _U("PW_TEMPERATURA", "Tabela temperatury", "flaga", True, "porown_wyn",
+       grupa="Tabele",
+       opis="Tabela 'Wynikow' z sama temperatura (O:R: t, tm, Δt, U). Wylaczona = tylko "
+            "wilgotnosc: krotsze bloki, wiecej przyrzadow na stronie, plik "
+            "'... porównanie wyników (wilgotność).xlsx' (pelnego nie nadpisuje)."),
 ]
 
 USTAWIENIA = (_WSPOLNE + _ANALIZA + _OBSERWACJA + _OBSERWACJA_POPRAWIONA + _ARKUSZE + _WARUNKI

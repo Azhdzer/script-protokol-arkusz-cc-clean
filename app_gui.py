@@ -1041,6 +1041,9 @@ class Okno(QMainWindow):
                 if nazwa and not os.path.exists(os.path.join(self.folder, nazwa)):
                     p.append(f"Brak pliku linkowanego w folderze roboczym: {nazwa}")
         if "porown_wyn" in kroki:
+            if not self.wartosci.get("PW_WILGOTNOSC") and not self.wartosci.get("PW_TEMPERATURA"):
+                p.append("Krok 6b: wylaczone obie tabele (wilgotnosc i temperatura) — "
+                         "wlacz przynajmniej jedna.")
             kompl = self.komplety_6b()
             if kompl is None:
                 p.append(f"Brak folderu kroku 6b: {self._folder_porownania_wynikow()}")

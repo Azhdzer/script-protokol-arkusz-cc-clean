@@ -150,8 +150,8 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 |---|---:|---:|---|
 | `analizuj_excele.py` | 2018 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 104 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
-| `app_gui.py` | 1426 | 63 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 800 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `app_gui.py` | 1429 | 63 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
+| `cc_config.py` | 809 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
@@ -162,11 +162,11 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `generuj_obserwacje.py` | 5103 | 156 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
-| `porownaj_wyniki.py` | 844 | 45 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
+| `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1069 testów | 60 plików `test_*.py` (unittest) |
+| `testy/` | — | 1073 testów | 60 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -196,7 +196,7 @@ uruchomienie `python generuj_obserwacje.py` bez panelu działa jak dawniej.
 | `ANL_*` | krok 1 — analiza | `ANL_PLIKI`, `ANL_INPUT`, `ANL_OUTPUT`, `ANL_DEBUG` |
 | `OBS_*` | krok 2 — obserwacja | `OBS_TXT_FILES`, `OBS_PODPIS`, `OBS_STAB_PO_RH`, `OBS_PROG_T`, `OBS_KOREKTA_ZEGARA`, `OBS_FOTO`, `OBS_FOTO_ZRODLO`, `OBS_FOTO_CEL`, … |
 | `POR_*` | krok 6 — arkusze porównawcze | `POR_PROTOKOLY`, `POR_SZABLON`, `POR_PRZYRZADY`, `POR_SZARE`, `POR_FOLDER` |
-| `PW_*` | krok 6b — porównanie wyników | `PW_FOLDER` |
+| `PW_*` | krok 6b — porównanie wyników | `PW_FOLDER`, `PW_WILGOTNOSC`, `PW_TEMPERATURA` |
 | `GEN_*` | krok 3 — arkusze/Word | `GEN_EXCEL`, `GEN_WORD`, `GEN_POMIJAJ_PUSTE`, `GEN_NR_SW`, `GEN_NR_SW_WG_EWID`, `GEN_K18_CC`, `GEN_PODPIS_1`, `GEN_MAP_CC04`, `GEN_KOLOR_AKT`, … |
 
 Konwersję typów robią helpery `cc_config.flaga / liczba / calk / tekst / minuty /
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1069 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1073 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -308,6 +308,10 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
   Arkusze czytane bez Excela (wartości zapisane przy ostatnim zapisie). Podfoldery zamiast wyboru
   protokołów: CC-04_t i CC dają te same nazwy kopii (`… - 3 - 84189719 - 2125-DW-T.xlsx`), więc krok 3
   drugiego nadpisał w folderze głównym arkusze pierwszego — po nazwie nie da się ustalić, skąd jest plik.
+  Przełączniki **Tabela wilgotności** / **Tabela temperatury** (`PW_WILGOTNOSC`, `PW_TEMPERATURA`): sama
+  wilgotność (B:I) → `… porównanie wyników (wilgotność).xlsx`, 5 przyrządów na stronę (243: 15 przyrządów
+  na 3 stronach); sama temperatura (O:R) → `… (temperatura).xlsx`. Przyrząd bez wybranej tabeli (np.
+  termometr przy wilgotności) jest pomijany z wpisem w logu.
 - **Krok 2: zmiana nastawy RH nie dzieli punktu, gdy nie ma higrometru** (zlecenie 258, same termometry Efento):
   8,3 °C najpierw z RH 30 % (99 min), potem z wyłączoną wilgotnością, RH 0 (82 min). Zmiana RH kończyła
   punkt, oba odcinki były krótsze niż 2 h i punkt 8 °C nie trafiał do obserwacji, choć temperatura stała 3 h.

@@ -68,7 +68,7 @@
   <h1>Generator arkuszy i protokołów<br>wzorcowania CC / CC‑04</h1>
   <div class="st">Instrukcja użytkownika i opis działania — od logów przyrządów do świadectw wzorcowania.</div>
   <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 297</b><span>linii kodu</span></div><div class="stat"><b>754</b><span>funkcji</span></div><div class="stat"><b>106</b><span>ustawień w panelu</span></div><div class="stat"><b>1069</b><span>testów (60 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 364</b><span>linii kodu</span></div><div class="stat"><b>756</b><span>funkcji</span></div><div class="stat"><b>108</b><span>ustawień w panelu</span></div><div class="stat"><b>1073</b><span>testów (60 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
   <div class="meta">
     <b>Wersja 2.0</b> · listopad 2026 · opracował Artsiom Azhdzer<br>
@@ -821,6 +821,8 @@ flowchart TD
 <h3 id="ust-porown_wyn">6b · Porównanie wyników <span class="muted">— Komplety arkuszy obliczeniowych w podfolderach (np. CC-04 i CC)  -&gt;  jeden Excel: &#x27;Wyniki&#x27; kazdego przyrzadu obok siebie, kilka przyrzadow na strone A4</span></h3>
 <table class="ust"><thead><tr><th>Grupa / ustawienie</th><th>Zmienna</th><th>Domyślnie</th><th>Opis</th></tr></thead><tbody>
 <tr><td><span class='muted'>Dane wejsciowe</span><br><b>Folder kroku 6b</b></td><td><code>PW_FOLDER</code></td><td>Etap_6b_porownanie_wynikow</td><td>W nim podfolder na kazdy komplet arkuszy obliczeniowych (np. &#x27;1 CC-04&#x27;, &#x27;2 CC&#x27;) — podfolder to kolumna porownania. Tu powstaje &#x27;&lt;zlecenie&gt; - porównanie wyników.xlsx&#x27;.</td></tr>
+<tr><td><span class='muted'>Tabele</span><br><b>Tabela wilgotnosci (t + RH)</b></td><td><code>PW_WILGOTNOSC</code></td><td>wł.</td><td>Tabela &#x27;Wynikow&#x27; z wilgotnoscia (B:I: t, RH, tm, RHm, Δt, ΔRH, Ut, URH) i histereza pod nia.</td></tr>
+<tr><td><span class='muted'>Tabele</span><br><b>Tabela temperatury</b></td><td><code>PW_TEMPERATURA</code></td><td>wł.</td><td>Tabela &#x27;Wynikow&#x27; z sama temperatura (O:R: t, tm, Δt, U). Wylaczona = tylko wilgotnosc: krotsze bloki, wiecej przyrzadow na stronie, plik &#x27;... porównanie wyników (wilgotność).xlsx&#x27; (pelnego nie nadpisuje).</td></tr>
 </tbody></table>
 <!-- /AUTO:ustawienia -->
 

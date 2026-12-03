@@ -53,7 +53,7 @@
 <section id="przeglad">
 <h2>Przegląd</h2>
 <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 297</b><span>linii kodu</span></div><div class="stat"><b>754</b><span>funkcji</span></div><div class="stat"><b>106</b><span>ustawień w panelu</span></div><div class="stat"><b>1069</b><span>testów (60 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 364</b><span>linii kodu</span></div><div class="stat"><b>756</b><span>funkcji</span></div><div class="stat"><b>108</b><span>ustawień w panelu</span></div><div class="stat"><b>1073</b><span>testów (60 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 03.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
 <p>Python 3 + PySide6 (panel), openpyxl (zapis bez Excela), xlwings / pywin32 (Excel COM — przeliczanie formuł, linki,
 wstawianie wierszy), python-docx (świadectwa), pandas (parsery logów), pypdf (PZ). Jeden plik <code>ProtokolCC.exe</code> (PyInstaller).</p>
@@ -272,8 +272,8 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <table><thead><tr><th>Plik</th><th class="r">Linie</th><th class="r">Funkcje</th><th>Rola</th></tr></thead><tbody>
 <tr><td><code>analizuj_excele.py</code></td><td class='r'>2018</td><td class='r'>60</td><td>Universal Excel/CSV parser for temperature &amp; humidity data loggers.</td></tr>
 <tr><td><code>app_entry.py</code></td><td class='r'>104</td><td class='r'>3</td><td>punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe).</td></tr>
-<tr><td><code>app_gui.py</code></td><td class='r'>1426</td><td class='r'>63</td><td>panel sterujacy calym obiegiem wzorcowania (PySide6).</td></tr>
-<tr><td><code>cc_config.py</code></td><td class='r'>800</td><td class='r'>16</td><td>jedno zrodlo prawdy o ustawieniach calego obiegu.</td></tr>
+<tr><td><code>app_gui.py</code></td><td class='r'>1429</td><td class='r'>63</td><td>panel sterujacy calym obiegiem wzorcowania (PySide6).</td></tr>
+<tr><td><code>cc_config.py</code></td><td class='r'>809</td><td class='r'>16</td><td>jedno zrodlo prawdy o ustawieniach calego obiegu.</td></tr>
 <tr><td><code>cc_excel.py</code></td><td class='r'>360</td><td class='r'>19</td><td>wlasne instancje Excela: uruchomienie i PEWNE zamkniecie.</td></tr>
 <tr><td><code>cc_kopia.py</code></td><td class='r'>57</td><td class='r'>2</td><td>kopia zapasowa pliku PRZED jego nadpisaniem.</td></tr>
 <tr><td><code>cc_szablon_przetwornika.py</code></td><td class='r'>536</td><td class='r'>21</td><td>szablon arkusza obliczeniowego dla PRZETWORNIKA.</td></tr>
@@ -284,7 +284,7 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td><code>generuj_obserwacje.py</code></td><td class='r'>5103</td><td class='r'>156</td><td>Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi.</td></tr>
 <tr><td><code>generuj_porownanie.py</code></td><td class='r'>557</td><td class='r'>19</td><td>KROK 6: arkusze obliczeniowe porownawcze.</td></tr>
 <tr><td><code>generuj_swiadectwa.py</code></td><td class='r'>449</td><td class='r'>20</td><td>krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych.</td></tr>
-<tr><td><code>porownaj_wyniki.py</code></td><td class='r'>844</td><td class='r'>45</td><td>KROK 6b: porownanie wynikow arkuszy obliczeniowych.</td></tr>
+<tr><td><code>porownaj_wyniki.py</code></td><td class='r'>899</td><td class='r'>47</td><td>KROK 6b: porownanie wynikow arkuszy obliczeniowych.</td></tr>
 <tr><td><code>protokol_z_obserwacji.py</code></td><td class='r'>25</td><td class='r'>1</td><td>KROK 2b: protokol z poprawionej obserwacji.</td></tr>
 <tr><td><code>pz_dane.py</code></td><td class='r'>1629</td><td class='r'>61</td><td>wspolny modul do wczytywania danych przyrzadow z:</td></tr>
 <tr><td><code>wypelnij_warunki.py</code></td><td class='r'>177</td><td class='r'>4</td><td>krok 4: warunki srodowiskowe w protokole.</td></tr>
@@ -365,7 +365,7 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>38</td><td><code>_run_worker</code></td><td></td></tr>
 <tr><td class='r muted'>64</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
-<details><summary><code>app_gui.py</code> — 63 funkcji, 1426 linii <span class='muted'>· panel sterujacy calym obiegiem wzorcowania (PySide6).</span></summary>
+<details><summary><code>app_gui.py</code> — 63 funkcji, 1429 linii <span class='muted'>· panel sterujacy calym obiegiem wzorcowania (PySide6).</span></summary>
 <table class="fn"><tbody>
 <tr><td class='r muted'>52</td><td><code>zasob</code></td><td></td></tr>
 <tr><td class='r muted'>90</td><td><code>__init__</code></td><td></td></tr>
@@ -415,40 +415,40 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>924</td><td><code>_zbierz</code></td><td></td></tr>
 <tr><td class='r muted'>933</td><td><code>_zapisz</code></td><td></td></tr>
 <tr><td class='r muted'>940</td><td><code>_problemy</code></td><td>Lista czytelnych zastrzezen; pusta = wszystko na miejscu.</td></tr>
-<tr><td class='r muted'>1069</td><td><code>pliki_nadpisywane_przez_krok2</code></td><td>Protokol i arkusz obserwacji, ktore krok 2 utworzy OD NOWA dla wybranego</td></tr>
-<tr><td class='r muted'>1089</td><td><code>_potwierdz_nadpisanie_protokolu</code></td><td>Krok 2 tworzy protokol i obserwacje OD NOWA. Dwa razy przepadlo przez to</td></tr>
-<tr><td class='r muted'>1108</td><td><code>_problemy_zawartosci</code></td><td>Sprawdza, czy wybrane pliki SA tym, za co sie podaja.</td></tr>
-<tr><td class='r muted'>1143</td><td><code>_uruchom</code></td><td></td></tr>
-<tr><td class='r muted'>1172</td><td><code>_nastepny</code></td><td></td></tr>
-<tr><td class='r muted'>1214</td><td><code>_wyjscie</code></td><td></td></tr>
-<tr><td class='r muted'>1218</td><td><code>_blad_startu</code></td><td></td></tr>
-<tr><td class='r muted'>1222</td><td><code>_koniec</code></td><td></td></tr>
-<tr><td class='r muted'>1246</td><td><code>_przerwij</code></td><td></td></tr>
-<tr><td class='r muted'>1254</td><td><code>_zajety</code></td><td></td></tr>
-<tr><td class='r muted'>1262</td><td><code>closeEvent</code></td><td></td></tr>
-<tr><td class='r muted'>1276</td><td><code>_qss</code></td><td></td></tr>
-<tr><td class='r muted'>1379</td><td><code>_podepnij_raportowanie_bledow</code></td><td>Kieruje nieobsluzone wyjatki do logu panelu.</td></tr>
-<tr><td class='r muted'>1390</td><td><code>hak</code></td><td></td></tr>
-<tr><td class='r muted'>1409</td><td><code>main</code></td><td></td></tr>
+<tr><td class='r muted'>1072</td><td><code>pliki_nadpisywane_przez_krok2</code></td><td>Protokol i arkusz obserwacji, ktore krok 2 utworzy OD NOWA dla wybranego</td></tr>
+<tr><td class='r muted'>1092</td><td><code>_potwierdz_nadpisanie_protokolu</code></td><td>Krok 2 tworzy protokol i obserwacje OD NOWA. Dwa razy przepadlo przez to</td></tr>
+<tr><td class='r muted'>1111</td><td><code>_problemy_zawartosci</code></td><td>Sprawdza, czy wybrane pliki SA tym, za co sie podaja.</td></tr>
+<tr><td class='r muted'>1146</td><td><code>_uruchom</code></td><td></td></tr>
+<tr><td class='r muted'>1175</td><td><code>_nastepny</code></td><td></td></tr>
+<tr><td class='r muted'>1217</td><td><code>_wyjscie</code></td><td></td></tr>
+<tr><td class='r muted'>1221</td><td><code>_blad_startu</code></td><td></td></tr>
+<tr><td class='r muted'>1225</td><td><code>_koniec</code></td><td></td></tr>
+<tr><td class='r muted'>1249</td><td><code>_przerwij</code></td><td></td></tr>
+<tr><td class='r muted'>1257</td><td><code>_zajety</code></td><td></td></tr>
+<tr><td class='r muted'>1265</td><td><code>closeEvent</code></td><td></td></tr>
+<tr><td class='r muted'>1279</td><td><code>_qss</code></td><td></td></tr>
+<tr><td class='r muted'>1382</td><td><code>_podepnij_raportowanie_bledow</code></td><td>Kieruje nieobsluzone wyjatki do logu panelu.</td></tr>
+<tr><td class='r muted'>1393</td><td><code>hak</code></td><td></td></tr>
+<tr><td class='r muted'>1412</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
-<details><summary><code>cc_config.py</code> — 16 funkcji, 800 linii <span class='muted'>· jedno zrodlo prawdy o ustawieniach calego obiegu.</span></summary>
+<details><summary><code>cc_config.py</code> — 16 funkcji, 809 linii <span class='muted'>· jedno zrodlo prawdy o ustawieniach calego obiegu.</span></summary>
 <table class="fn"><tbody>
 <tr><td class='r muted'>87</td><td><code>__init__</code></td><td></td></tr>
 <tr><td class='r muted'>113</td><td><code>do_env</code></td><td>Zamienia wartosc na tekst przekazywany do podprocesu.</td></tr>
 <tr><td class='r muted'>124</td><td><code>_U</code></td><td></td></tr>
-<tr><td class='r muted'>665</td><td><code>dla_kroku</code></td><td>Ustawienia danego kroku; opcjonalnie tylko danego poziomu.</td></tr>
-<tr><td class='r muted'>671</td><td><code>domyslne</code></td><td>Slownik env -&gt; wartosc domyslna.</td></tr>
-<tr><td class='r muted'>679</td><td><code>wczytaj</code></td><td>Wczytuje zapisane ustawienia, uzupelniajac braki wartosciami domyslnymi.</td></tr>
-<tr><td class='r muted'>703</td><td><code>zapisz</code></td><td>Zapisuje ustawienia. Zwraca None przy sukcesie albo tekst bledu.</td></tr>
-<tr><td class='r muted'>713</td><td><code>do_env</code></td><td>Slownik zmiennych srodowiskowych dla podprocesu-workera.</td></tr>
-<tr><td class='r muted'>730</td><td><code>flaga</code></td><td></td></tr>
-<tr><td class='r muted'>735</td><td><code>liczba</code></td><td></td></tr>
-<tr><td class='r muted'>745</td><td><code>calk</code></td><td></td></tr>
-<tr><td class='r muted'>755</td><td><code>tekst</code></td><td></td></tr>
-<tr><td class='r muted'>760</td><td><code>minuty</code></td><td>Zwraca timedelta. domyslna_td to timedelta uzywana, gdy zmiennej brak.</td></tr>
-<tr><td class='r muted'>771</td><td><code>lista</code></td><td>Lista tekstow rozdzielonych srednikiem.</td></tr>
-<tr><td class='r muted'>779</td><td><code>tabela</code></td><td>Lista wierszy (lista list) zapisana w env jako JSON.</td></tr>
-<tr><td class='r muted'>791</td><td><code>sciezka</code></td><td>Sciezka do pliku/folderu. Wartosc wzgledna rozwijana jest wzgledem `baza`</td></tr>
+<tr><td class='r muted'>674</td><td><code>dla_kroku</code></td><td>Ustawienia danego kroku; opcjonalnie tylko danego poziomu.</td></tr>
+<tr><td class='r muted'>680</td><td><code>domyslne</code></td><td>Slownik env -&gt; wartosc domyslna.</td></tr>
+<tr><td class='r muted'>688</td><td><code>wczytaj</code></td><td>Wczytuje zapisane ustawienia, uzupelniajac braki wartosciami domyslnymi.</td></tr>
+<tr><td class='r muted'>712</td><td><code>zapisz</code></td><td>Zapisuje ustawienia. Zwraca None przy sukcesie albo tekst bledu.</td></tr>
+<tr><td class='r muted'>722</td><td><code>do_env</code></td><td>Slownik zmiennych srodowiskowych dla podprocesu-workera.</td></tr>
+<tr><td class='r muted'>739</td><td><code>flaga</code></td><td></td></tr>
+<tr><td class='r muted'>744</td><td><code>liczba</code></td><td></td></tr>
+<tr><td class='r muted'>754</td><td><code>calk</code></td><td></td></tr>
+<tr><td class='r muted'>764</td><td><code>tekst</code></td><td></td></tr>
+<tr><td class='r muted'>769</td><td><code>minuty</code></td><td>Zwraca timedelta. domyslna_td to timedelta uzywana, gdy zmiennej brak.</td></tr>
+<tr><td class='r muted'>780</td><td><code>lista</code></td><td>Lista tekstow rozdzielonych srednikiem.</td></tr>
+<tr><td class='r muted'>788</td><td><code>tabela</code></td><td>Lista wierszy (lista list) zapisana w env jako JSON.</td></tr>
+<tr><td class='r muted'>800</td><td><code>sciezka</code></td><td>Sciezka do pliku/folderu. Wartosc wzgledna rozwijana jest wzgledem `baza`</td></tr>
 </tbody></table></details>
 <details><summary><code>cc_excel.py</code> — 19 funkcji, 360 linii <span class='muted'>· wlasne instancje Excela: uruchomienie i PEWNE zamkniecie.</span></summary>
 <table class="fn"><tbody>
@@ -981,53 +981,55 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>336</td><td><code>main</code></td><td></td></tr>
 <tr><td class='r muted'>382</td><td><code>dane_miesiaca</code></td><td></td></tr>
 </tbody></table></details>
-<details><summary><code>porownaj_wyniki.py</code> — 45 funkcji, 844 linii <span class='muted'>· KROK 6b: porownanie wynikow arkuszy obliczeniowych.</span></summary>
+<details><summary><code>porownaj_wyniki.py</code> — 47 funkcji, 899 linii <span class='muted'>· KROK 6b: porownanie wynikow arkuszy obliczeniowych.</span></summary>
 <table class="fn"><tbody>
-<tr><td class='r muted'>91</td><td><code>_klucz_naturalny</code></td><td></td></tr>
-<tr><td class='r muted'>95</td><td><code>czy_komplet</code></td><td>Podfolder z kompletem arkuszy? Nie: ukryte/robocze (&#x27;_...&#x27;) i &#x27;kopie_zapasowe&#x27;,</td></tr>
-<tr><td class='r muted'>104</td><td><code>komplety</code></td><td>Podfoldery folderu kroku 6b (kolumny porownania): [(nazwa, sciezka)] alfabetycznie.</td></tr>
-<tr><td class='r muted'>112</td><td><code>pliki_kompletu</code></td><td>Pliki Excela podfolderu (bez plikow blokady &#x27;~$&#x27;), w kolejnosci nazw.</td></tr>
-<tr><td class='r muted'>120</td><td><code>_bez_kreski</code></td><td></td></tr>
-<tr><td class='r muted'>132</td><td><code>opis_arkusza</code></td><td>&#x27;243_LA_TH_2026 - ILAJ ... - 7 - 84189719 - 2125-DW-T.xlsx&#x27; -&gt;</td></tr>
-<tr><td class='r muted'>158</td><td><code>nazwa_zakladki</code></td><td>&quot;=&#x27;25, 60 (2)&#x27;!D239&quot; -&gt; &#x27;25, 60 (2)&#x27;; inna formula / wartosc -&gt; None.</td></tr>
-<tr><td class='r muted'>168</td><td><code>tekst_wartosci</code></td><td>Wartosc komorki jak w Excelu (liczba wg formatu); tekst bez zmian; pusta -&gt; &#x27;&#x27;.</td></tr>
-<tr><td class='r muted'>181</td><td><code>czy_blad</code></td><td></td></tr>
-<tr><td class='r muted'>185</td><td><code>_naglowek</code></td><td>Naglowek tabeli z 3 wierszy nad danymi: grupa (&#x27;Poprawka&#x27;), symbol (&#x27;Δt&#x27;),</td></tr>
-<tr><td class='r muted'>190</td><td><code>tekst</code></td><td></td></tr>
-<tr><td class='r muted'>207</td><td><code>uklad_wynikow</code></td><td>Tabele zakladki &#x27;Wyniki&#x27; z siatek komorek (formuly / zapisane wartosci / formaty).</td></tr>
-<tr><td class='r muted'>220</td><td><code>komorka</code></td><td></td></tr>
-<tr><td class='r muted'>221</td><td><code>f</code></td><td></td></tr>
-<tr><td class='r muted'>290</td><td><code>_obok</code></td><td>Pierwsza niepusta wartosc na prawo od etykiety (etykieta &#x27;histereza:&#x27; -&gt; J28).</td></tr>
-<tr><td class='r muted'>299</td><td><code>czytaj_arkusz</code></td><td>Arkusz obliczeniowy -&gt; {&#x27;wyniki&#x27;: uklad_wynikow, &#x27;nr_fabr&#x27; (G6 zakladki punktu),</td></tr>
-<tr><td class='r muted'>332</td><td><code>scal_kolejnosc</code></td><td>Wspolna kolejnosc punktow kilku tabel: kolejnosc pierwszej, a punkty, ktorych</td></tr>
-<tr><td class='r muted'>352</td><td><code>_klucze_wierszy</code></td><td>Klucz wiersza: punkt bez spacji + numer wystapienia (ten sam punkt dwa razy).</td></tr>
-<tr><td class='r muted'>366</td><td><code>_czcionka</code></td><td></td></tr>
-<tr><td class='r muted'>370</td><td><code>_ramka</code></td><td></td></tr>
-<tr><td class='r muted'>374</td><td><code>_wpisz</code></td><td>Wartosc w komorkach c1..c2 wiersza r (scalonych, gdy c2 &gt; c1).</td></tr>
-<tr><td class='r muted'>393</td><td><code>_symbol</code></td><td>&#x27;tm&#x27; / &#x27;RHm&#x27; z indeksem dolnym &#x27;m&#x27;, jak w naglowku &#x27;Wynikow&#x27;.</td></tr>
-<tr><td class='r muted'>402</td><td><code>_odcinki</code></td><td>[(j0, j1)] — kolejne kolumny tabeli scalone w jednym polu naglowka.</td></tr>
-<tr><td class='r muted'>413</td><td><code>_linie</code></td><td>Szacowana liczba linii zawinietego tekstu w polu o szerokosci `szer_znakow`.</td></tr>
-<tr><td class='r muted'>434</td><td><code>__init__</code></td><td></td></tr>
-<tr><td class='r muted'>449</td><td><code>_kolumny</code></td><td></td></tr>
-<tr><td class='r muted'>458</td><td><code>szerokosci</code></td><td></td></tr>
-<tr><td class='r muted'>462</td><td><code>_wiersz</code></td><td></td></tr>
-<tr><td class='r muted'>470</td><td><code>_tytul</code></td><td></td></tr>
-<tr><td class='r muted'>483</td><td><code>dodaj_przyrzad</code></td><td>arkusze: [{&#x27;poz&#x27;, &#x27;mtime&#x27;, ...} albo None] dla kazdej kolumny;</td></tr>
-<tr><td class='r muted'>509</td><td><code>_pasek</code></td><td></td></tr>
-<tr><td class='r muted'>533</td><td><code>_tabela</code></td><td></td></tr>
-<tr><td class='r muted'>552</td><td><code>kraw</code></td><td></td></tr>
-<tr><td class='r muted'>587</td><td><code>_uwagi</code></td><td></td></tr>
-<tr><td class='r muted'>605</td><td><code>skala_wydruku</code></td><td>Procent wydruku, przy ktorym cala szerokosc miesci sie na A4 pionowo.</td></tr>
-<tr><td class='r muted'>612</td><td><code>podzial_stron</code></td><td>Wiersze, po ktorych zaczyna sie nowa strona: przyrzad, ktory nie zmiesci sie</td></tr>
-<tr><td class='r muted'>634</td><td><code>ustaw_wydruk</code></td><td></td></tr>
-<tr><td class='r muted'>659</td><td><code>_bez_bledu_tekstu_liczby</code></td><td>Wartosci sa tekstem jak w &#x27;Wynikach&#x27; (&#x27;24.9&#x27; z kropka) — Excel zaznaczalby kazda</td></tr>
-<tr><td class='r muted'>682</td><td><code>zapisz</code></td><td>Zapis wyniku; plik otwarty w Excelu uzytkownika jest najpierw zapisywany i zamykany.</td></tr>
-<tr><td class='r muted'>701</td><td><code>wczytaj_komplet</code></td><td>Arkusze jednego podfolderu: {klucz nr fabrycznego: arkusz} + lista ostrzezen.</td></tr>
-<tr><td class='r muted'>739</td><td><code>kolejnosc_przyrzadow</code></td><td>Klucze przyrzadow: kolejnosc pierwszego kompletu (wg pozycji), potem pozostale.</td></tr>
-<tr><td class='r muted'>750</td><td><code>podpis_kolumny</code></td><td>&#x27;1 CC-04&#x27; -&gt; &#x27;CC-04&#x27;: numer z przodu sluzy tylko do ustawienia kolejnosci.</td></tr>
-<tr><td class='r muted'>756</td><td><code>nazwa_wyniku</code></td><td>&#x27;243/LA/TH/2026&#x27; -&gt; &#x27;243_LA_TH_2026 - porównanie wyników.xlsx&#x27;.</td></tr>
-<tr><td class='r muted'>762</td><td><code>_main_impl</code></td><td></td></tr>
-<tr><td class='r muted'>838</td><td><code>main</code></td><td></td></tr>
+<tr><td class='r muted'>95</td><td><code>_klucz_naturalny</code></td><td></td></tr>
+<tr><td class='r muted'>99</td><td><code>czy_komplet</code></td><td>Podfolder z kompletem arkuszy? Nie: ukryte/robocze (&#x27;_...&#x27;) i &#x27;kopie_zapasowe&#x27;,</td></tr>
+<tr><td class='r muted'>108</td><td><code>komplety</code></td><td>Podfoldery folderu kroku 6b (kolumny porownania): [(nazwa, sciezka)] alfabetycznie.</td></tr>
+<tr><td class='r muted'>116</td><td><code>pliki_kompletu</code></td><td>Pliki Excela podfolderu (bez plikow blokady &#x27;~$&#x27;), w kolejnosci nazw.</td></tr>
+<tr><td class='r muted'>124</td><td><code>_bez_kreski</code></td><td></td></tr>
+<tr><td class='r muted'>136</td><td><code>opis_arkusza</code></td><td>&#x27;243_LA_TH_2026 - ILAJ ... - 7 - 84189719 - 2125-DW-T.xlsx&#x27; -&gt;</td></tr>
+<tr><td class='r muted'>162</td><td><code>nazwa_zakladki</code></td><td>&quot;=&#x27;25, 60 (2)&#x27;!D239&quot; -&gt; &#x27;25, 60 (2)&#x27;; inna formula / wartosc -&gt; None.</td></tr>
+<tr><td class='r muted'>172</td><td><code>tekst_wartosci</code></td><td>Wartosc komorki jak w Excelu (liczba wg formatu); tekst bez zmian; pusta -&gt; &#x27;&#x27;.</td></tr>
+<tr><td class='r muted'>185</td><td><code>czy_blad</code></td><td></td></tr>
+<tr><td class='r muted'>189</td><td><code>_naglowek</code></td><td>Naglowek tabeli z 3 wierszy nad danymi: grupa (&#x27;Poprawka&#x27;), symbol (&#x27;Δt&#x27;),</td></tr>
+<tr><td class='r muted'>194</td><td><code>tekst</code></td><td></td></tr>
+<tr><td class='r muted'>211</td><td><code>uklad_wynikow</code></td><td>Tabele zakladki &#x27;Wyniki&#x27; z siatek komorek (formuly / zapisane wartosci / formaty).</td></tr>
+<tr><td class='r muted'>224</td><td><code>komorka</code></td><td></td></tr>
+<tr><td class='r muted'>225</td><td><code>f</code></td><td></td></tr>
+<tr><td class='r muted'>294</td><td><code>_obok</code></td><td>Pierwsza niepusta wartosc na prawo od etykiety (etykieta &#x27;histereza:&#x27; -&gt; J28).</td></tr>
+<tr><td class='r muted'>303</td><td><code>rodzaj_tabeli</code></td><td>&#x27;rh&#x27; — tabela z wilgotnoscia (symbol z &#x27;RH&#x27; albo jednostka &#x27;%&#x27;), &#x27;t&#x27; — sama temperatura.</td></tr>
+<tr><td class='r muted'>311</td><td><code>wybierz_tabele</code></td><td>Uklad &#x27;Wynikow&#x27; tylko z tabelami wybranych rodzajow (&#x27;rh&#x27;, &#x27;t&#x27;). Histereza (RH</td></tr>
+<tr><td class='r muted'>325</td><td><code>czytaj_arkusz</code></td><td>Arkusz obliczeniowy -&gt; {&#x27;wyniki&#x27;: uklad_wynikow, &#x27;nr_fabr&#x27; (G6 zakladki punktu),</td></tr>
+<tr><td class='r muted'>358</td><td><code>scal_kolejnosc</code></td><td>Wspolna kolejnosc punktow kilku tabel: kolejnosc pierwszej, a punkty, ktorych</td></tr>
+<tr><td class='r muted'>378</td><td><code>_klucze_wierszy</code></td><td>Klucz wiersza: punkt bez spacji + numer wystapienia (ten sam punkt dwa razy).</td></tr>
+<tr><td class='r muted'>392</td><td><code>_czcionka</code></td><td></td></tr>
+<tr><td class='r muted'>396</td><td><code>_ramka</code></td><td></td></tr>
+<tr><td class='r muted'>400</td><td><code>_wpisz</code></td><td>Wartosc w komorkach c1..c2 wiersza r (scalonych, gdy c2 &gt; c1).</td></tr>
+<tr><td class='r muted'>419</td><td><code>_symbol</code></td><td>&#x27;tm&#x27; / &#x27;RHm&#x27; z indeksem dolnym &#x27;m&#x27;, jak w naglowku &#x27;Wynikow&#x27;.</td></tr>
+<tr><td class='r muted'>428</td><td><code>_odcinki</code></td><td>[(j0, j1)] — kolejne kolumny tabeli scalone w jednym polu naglowka.</td></tr>
+<tr><td class='r muted'>439</td><td><code>_linie</code></td><td>Szacowana liczba linii zawinietego tekstu w polu o szerokosci `szer_znakow`.</td></tr>
+<tr><td class='r muted'>460</td><td><code>__init__</code></td><td></td></tr>
+<tr><td class='r muted'>475</td><td><code>_kolumny</code></td><td></td></tr>
+<tr><td class='r muted'>484</td><td><code>szerokosci</code></td><td></td></tr>
+<tr><td class='r muted'>488</td><td><code>_wiersz</code></td><td></td></tr>
+<tr><td class='r muted'>496</td><td><code>_tytul</code></td><td></td></tr>
+<tr><td class='r muted'>509</td><td><code>dodaj_przyrzad</code></td><td>arkusze: [{&#x27;poz&#x27;, &#x27;mtime&#x27;, ...} albo None] dla kazdej kolumny;</td></tr>
+<tr><td class='r muted'>535</td><td><code>_pasek</code></td><td></td></tr>
+<tr><td class='r muted'>559</td><td><code>_tabela</code></td><td></td></tr>
+<tr><td class='r muted'>578</td><td><code>kraw</code></td><td></td></tr>
+<tr><td class='r muted'>613</td><td><code>_uwagi</code></td><td></td></tr>
+<tr><td class='r muted'>631</td><td><code>skala_wydruku</code></td><td>Procent wydruku, przy ktorym cala szerokosc miesci sie na A4 pionowo.</td></tr>
+<tr><td class='r muted'>638</td><td><code>podzial_stron</code></td><td>Wiersze, po ktorych zaczyna sie nowa strona: przyrzad, ktory nie zmiesci sie</td></tr>
+<tr><td class='r muted'>660</td><td><code>ustaw_wydruk</code></td><td></td></tr>
+<tr><td class='r muted'>685</td><td><code>_bez_bledu_tekstu_liczby</code></td><td>Wartosci sa tekstem jak w &#x27;Wynikach&#x27; (&#x27;24.9&#x27; z kropka) — Excel zaznaczalby kazda</td></tr>
+<tr><td class='r muted'>708</td><td><code>zapisz</code></td><td>Zapis wyniku; plik otwarty w Excelu uzytkownika jest najpierw zapisywany i zamykany.</td></tr>
+<tr><td class='r muted'>727</td><td><code>wczytaj_komplet</code></td><td>Arkusze jednego podfolderu: {klucz nr fabrycznego: arkusz} + lista ostrzezen.</td></tr>
+<tr><td class='r muted'>765</td><td><code>kolejnosc_przyrzadow</code></td><td>Klucze przyrzadow: kolejnosc pierwszego kompletu (wg pozycji), potem pozostale.</td></tr>
+<tr><td class='r muted'>776</td><td><code>podpis_kolumny</code></td><td>&#x27;1 CC-04&#x27; -&gt; &#x27;CC-04&#x27;: numer z przodu sluzy tylko do ustawienia kolejnosci.</td></tr>
+<tr><td class='r muted'>785</td><td><code>nazwa_wyniku</code></td><td>&#x27;243/LA/TH/2026&#x27; -&gt; &#x27;243_LA_TH_2026 - porównanie wyników.xlsx&#x27;; sama wilgotnosc</td></tr>
+<tr><td class='r muted'>795</td><td><code>_main_impl</code></td><td></td></tr>
+<tr><td class='r muted'>893</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
 <details><summary><code>protokol_z_obserwacji.py</code> — 1 funkcji, 25 linii <span class='muted'>· KROK 2b: protokol z poprawionej obserwacji.</span></summary>
 <table class="fn"><tbody>

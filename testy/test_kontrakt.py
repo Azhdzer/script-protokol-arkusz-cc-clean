@@ -221,6 +221,8 @@ KONTRAKT = {
     "porownaj_wyniki": [
         ("PW_FOLDER", "m.FOLDER_POROWNANIA", "Pw_X",
          os.path.join(BAZA, "Pw_X"), os.path.join(BAZA, "Etap_6b_porownanie_wynikow")),
+        ("PW_WILGOTNOSC", "m.TABELA_RH", "0", "False", "True"),
+        ("PW_TEMPERATURA", "m.TABELA_T", "0", "False", "True"),
     ],
 }
 

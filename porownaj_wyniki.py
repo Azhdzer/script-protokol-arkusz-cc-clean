@@ -52,6 +52,10 @@ import pz_dane
 FOLDER = G.FOLDER
 # Folder kroku 6b: podfoldery z kompletami arkuszy + wynik porownania.
 FOLDER_POROWNANIA = C.sciezka("PW_FOLDER", "Etap_6b_porownanie_wynikow", FOLDER)
+# Ktore tabele 'Wynikow' wchodza do porownania. Obie = jak w arkuszu; sama wilgotnosc
+# (B:I) albo sama temperatura (O:R) — krotsze bloki, wiecej przyrzadow na stronie.
+TABELA_RH = C.flaga("PW_WILGOTNOSC", True)
+TABELA_T = C.flaga("PW_TEMPERATURA", True)
 
 ARKUSZ_WYNIKI = G.ARKUSZ_WYNIKI
 NAZWA_WYNIKU = "porównanie wyników"
@@ -294,6 +298,28 @@ def _obok(w, fm, r, c, n_k):
         if t:
             return None if czy_blad(t) else t
     return None
+
+
+def rodzaj_tabeli(tabela):
+    """'rh' — tabela z wilgotnoscia (symbol z 'RH' albo jednostka '%'), 't' — sama temperatura."""
+    for k in tabela["kolumny"]:
+        if "RH" in k["symbol"].upper() or "%" in k["jedn"]:
+            return "rh"
+    return "t"
+
+
+def wybierz_tabele(uklad, rodzaje):
+    """
+    Uklad 'Wynikow' tylko z tabelami wybranych rodzajow ('rh', 't'). Histereza (RH
+    w punkcie powtorzonym) i odleglosc od czujnika zostaja tylko przy wilgotnosci.
+    """
+    if uklad is None:
+        return None
+    wynik = dict(uklad)
+    wynik["tabele"] = [t for t in uklad["tabele"] if rodzaj_tabeli(t) in rodzaje]
+    if "rh" not in rodzaje:
+        wynik["histereza"] = wynik["odleglosc"] = None
+    return wynik
 
 
 def czytaj_arkusz(sciezka):
@@ -753,10 +779,17 @@ def podpis_kolumny(nazwa_podfolderu):
             or nazwa_podfolderu)
 
 
-def nazwa_wyniku(zlecenie):
-    """'243/LA/TH/2026' -> '243_LA_TH_2026 - porównanie wyników.xlsx'."""
+_TYLKO = {("rh",): "wilgotność", ("t",): "temperatura"}
+
+
+def nazwa_wyniku(zlecenie, rodzaje=("rh", "t")):
+    """
+    '243/LA/TH/2026' -> '243_LA_TH_2026 - porównanie wyników.xlsx'; sama wilgotnosc
+    -> '... - porównanie wyników (wilgotność).xlsx' (nie nadpisuje pelnego porownania).
+    """
     rdzen = re.sub(r"[\\/:*?\"<>|]+", "_", (zlecenie or "").strip()) or "porownanie"
-    return f"{rdzen} - {NAZWA_WYNIKU}.xlsx"
+    tylko = _TYLKO.get(tuple(sorted(rodzaje)))
+    return f"{rdzen} - {NAZWA_WYNIKU}" + (f" ({tylko})" if tylko else "") + ".xlsx"
 
 
 def _main_impl():
@@ -764,6 +797,13 @@ def _main_impl():
     print(SEP)
     print("KROK 6b  Porownanie wynikow arkuszy obliczeniowych")
     print(SEP)
+    rodzaje = tuple(r for r, wl in (("rh", TABELA_RH), ("t", TABELA_T)) if wl)
+    if not rodzaje:
+        print("[BLAD] Wylaczone obie tabele (wilgotnosc i temperatura) — nie ma czego porownac.")
+        return 1
+    tylko = _TYLKO.get(rodzaje)
+    if tylko:
+        print(f"  Tabele: tylko {tylko}")
     if not os.path.isdir(FOLDER_POROWNANIA):
         os.makedirs(FOLDER_POROWNANIA, exist_ok=True)
         print(f"[BLAD] Utworzono folder kroku 6b: {FOLDER_POROWNANIA}\n"
@@ -780,6 +820,8 @@ def _main_impl():
     dane_kompletow = []
     for nazwa, sciezka in zestawy:
         arkusze, uwagi = wczytaj_komplet(sciezka)
+        for ark in arkusze.values():
+            ark["wyniki"] = wybierz_tabele(ark["wyniki"], rodzaje)
         print(f"  Kolumna '{nazwa}': arkuszy {len(arkusze)}")
         for u in uwagi:
             print(f"    [UWAGA] {u}")
@@ -793,10 +835,15 @@ def _main_impl():
     etykiety = [podpis_kolumny(n) for n, _s in zestawy]
     klucze = kolejnosc_przyrzadow(dane_kompletow)
     print(f"  Przyrzady ({len(klucze)}):")
-    szer, wiersze = MIN_SZEROKOSC_TABELI, []
+    szer, wiersze, bez_tabeli = MIN_SZEROKOSC_TABELI, [], []
     for klucz in klucze:
         arkusze = [k.get(klucz) for k in dane_kompletow]
         pierwszy = next(a for a in arkusze if a)
+        if tylko and not any(a and any(t["wiersze"] for t in a["wyniki"]["tabele"])
+                             for a in arkusze):
+            # Np. termometr przy porownaniu samej wilgotnosci — nie ma czego pokazac.
+            bez_tabeli.append(pierwszy["nr_fabr"])
+            continue
         nr_ewid = next((a["nr_ewid"] for a in arkusze if a and a["nr_ewid"]), "")
         opisy = []
         for ark, etyk in zip(arkusze, etykiety):
@@ -818,10 +865,18 @@ def _main_impl():
               + ": " + " | ".join(opisy))
         wiersze.append((pierwszy["nr_fabr"], nr_ewid, arkusze))
 
+    if bez_tabeli:
+        print(f"  Pominiete — bez wynikow ({tylko}): {', '.join(bez_tabeli)}")
+    if not wiersze:
+        print(f"[BLAD] Zaden przyrzad nie ma wynikow ({tylko}).")
+        return 1
+
     zlecenie = next((a["zlecenie"] for k in dane_kompletow for a in k.values()
                      if a["zlecenie"]), "")
-    nazwa = nazwa_wyniku(zlecenie)
-    por = Porownanie(etykiety, szer, f"Porównanie wyników — {zlecenie or 'arkusze obliczeniowe'}")
+    nazwa = nazwa_wyniku(zlecenie, rodzaje)
+    tytul = (f"Porównanie wyników — {zlecenie or 'arkusze obliczeniowe'}"
+             + (f" · tylko {tylko}" if tylko else ""))
+    por = Porownanie(etykiety, szer, tytul)
     for nr_fabr, nr_ewid, arkusze in wiersze:
         por.dodaj_przyrzad(nr_fabr, nr_ewid, arkusze,
                            [a["wyniki"] if a else None for a in arkusze])

@@ -224,7 +224,7 @@ class TestUkladWynikow(unittest.TestCase):
 class TestKrok6b(unittest.TestCase):
     """Caly krok na sztucznych kompletach w piaskownicy."""
 
-    def uruchom(self, komplety):
+    def uruchom(self, komplety, rh=True, t=True):
         """komplety: {podfolder: [(nazwa pliku, nr_fabr, punkty_bi, punkty_or)]}."""
         # Krotka nazwa: sciezka arkusza (ok. 100 znakow nazwy) nie moze przekroczyc 260.
         folder = nowa_piaskownica("pw_" + self._testMethodName[5:22])
@@ -234,10 +234,12 @@ class TestKrok6b(unittest.TestCase):
             for plik, nr, bi, or_ in arkusze:
                 zapisz_arkusz(os.path.join(krok, podfolder, plik), "243/LA/TH/2026", nr, bi, or_)
         bufor = io.StringIO()
-        with mock.patch.object(P, "FOLDER_POROWNANIA", krok), redirect_stdout(bufor):
+        with mock.patch.object(P, "FOLDER_POROWNANIA", krok), \
+                mock.patch.object(P, "TABELA_RH", rh), mock.patch.object(P, "TABELA_T", t), \
+                redirect_stdout(bufor):
             kod = P._main_impl()
         self.assertEqual(kod, 0, bufor.getvalue())
-        wynik = os.path.join(krok, "243_LA_TH_2026 - porównanie wyników.xlsx")
+        wynik = os.path.join(krok, P.nazwa_wyniku("243/LA/TH/2026", ("rh",) * rh + ("t",) * t))
         return openpyxl.load_workbook(wynik), wynik, bufor.getvalue()
 
     @staticmethod
@@ -341,6 +343,37 @@ class TestKrok6b(unittest.TestCase):
         self.assertEqual([n for n, _s in P.komplety(krok)], ["1 A", "2 B"])
         ws = openpyxl.load_workbook(sciezka).active
         self.assertEqual(ws.print_area.replace("$", "").split(":")[-1][:1], "R")
+
+    def test_tylko_wilgotnosc(self):
+        # Jak recznie przyciety plik uzytkownika: same tabele B:I, wiecej przyrzadow na stronie.
+        komplety = {"1 A": [(nazwa(1, "111"), "111", PELNY_BI, PELNY_OR),
+                            (nazwa(2, "222"), "222", [], PELNY_OR)],      # termometr
+                    "2 B": [(nazwa(1, "111"), "111", CZESC_BI, CZESC_OR)]}
+        wb, sciezka, log = self.uruchom(komplety, t=False)
+        self.assertTrue(sciezka.endswith("porównanie wyników (wilgotność).xlsx"))
+        ws = wb.active
+        teksty = {str(c.value) for row in ws.iter_rows() for c in row if c.value is not None}
+        self.assertNotIn("Wartość temperatury odniesienia", teksty)
+        self.assertIn("Wartość wielkości odniesienia", teksty)
+        self.assertIn("tylko wilgotność", str(ws["A1"].value))
+        paski = [r for r in range(1, ws.max_row + 1) if "nr fabr." in str(ws.cell(r, 1).value or "")]
+        self.assertEqual(len(paski), 1)
+        self.assertIn("Pominiete — bez wynikow (wilgotność): 222", log)
+        self.assertTrue(any("histereza" in t for t in teksty))
+
+    def test_tylko_temperatura(self):
+        komplety = {"1 A": [(nazwa(1, "111"), "111", PELNY_BI, PELNY_OR)],
+                    "2 B": [(nazwa(1, "111"), "111", CZESC_BI, CZESC_OR)]}
+        wb, sciezka, _log = self.uruchom(komplety, rh=False)
+        self.assertTrue(sciezka.endswith("porównanie wyników (temperatura).xlsx"))
+        teksty = {str(c.value) for row in wb.active.iter_rows() for c in row if c.value is not None}
+        self.assertIn("Wartość temperatury odniesienia", teksty)
+        self.assertNotIn("Wartość wielkości odniesienia", teksty)
+        self.assertFalse(any("histereza" in t for t in teksty))
+
+    def test_rodzaj_tabeli(self):
+        bi, or_ = P.uklad_wynikow(*siatka_wynikow(PELNY_BI, PELNY_OR))["tabele"]
+        self.assertEqual((P.rodzaj_tabeli(bi), P.rodzaj_tabeli(or_)), ("rh", "t"))
 
     def test_brak_podfolderow(self):
         folder = nowa_piaskownica("pw_pusty")
