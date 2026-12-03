@@ -156,13 +156,13 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5068 | 155 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5103 | 156 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1040 testów | 58 plików `test_*.py` (unittest) |
+| `testy/` | — | 1047 testów | 59 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -224,7 +224,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1040 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1047 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -292,6 +292,13 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: zmiana nastawy RH nie dzieli punktu, gdy nie ma higrometru** (zlecenie 258, same termometry Efento):
+  8,3 °C najpierw z RH 30 % (99 min), potem z wyłączoną wilgotnością, RH 0 (82 min). Zmiana RH kończyła
+  punkt, oba odcinki były krótsze niż 2 h i punkt 8 °C nie trafiał do obserwacji, choć temperatura stała 3 h.
+  Gdy w całym pliku nie ma danych higrometru wzorcowego (`roztdp` = `brak`), zmiana RH przy tej samej
+  temperaturze nie dzieli punktu, a punkt liczy się jako tylko‑temperatura (wejście w widełki po samej T) →
+  okno 10:26–10:30. Wyjątek: postój/suszenie (T pokojowa, niska RH) nie dokleja się do punktu. Z higrometrem
+  bez zmian. Na lokalnych TXT zmienia tylko plik 258. Log: `[Tylko temperatura] … nie dzieli punktu`.
 - **Raport Efento „Wzorcowanie rejestratorów” `.xls` (zlecenie 258):** wszystkie przyrządy projektu stoją
   na jednym arkuszu (`1 - 2`) blokami obok siebie — `1: 28:2C:02:40:72:92` nad A, `2: 28:2C:02:40:E1:E8`
   nad D, pod każdym własne `Czas pomiaru | Temperatura [°C]`. Krok 1 brał pierwszą kolumnę czasu i

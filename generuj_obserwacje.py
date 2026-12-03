@@ -1398,9 +1398,13 @@ MIN_W_WIDELKACH_KONIEC_PLIKU = datetime.timedelta(minutes=30)
 
 
 def _oblicz_start_okna(data, i, j, idx_t_odcz, idx_rh_odcz, min_stable, min_po,
-                       prog_temp, prog_rh, pierwszy_w_pliku=False, ostatni_w_pliku=False):
+                       prog_temp, prog_rh, pierwszy_w_pliku=False, ostatni_w_pliku=False,
+                       tylko_temp=False):
     """
     Zwraca start_idx okna analizy w segmencie stabilnym data[i:j] albo None.
+
+    `tylko_temp=True` — punkt temperatury bez wzgledu na nastawe RH (pomiar bez
+    higrometru, w ktorym nastawa RH zmienila sie w trakcie punktu).
 
     Zasada:
       1. Szukamy chwili wejscia ODCZYTOW komory w widelki wokol nastaw:
@@ -1430,7 +1434,7 @@ def _oblicz_start_okna(data, i, j, idx_t_odcz, idx_rh_odcz, min_stable, min_po,
     if seg_dt0 is None or seg_end_dt is None:
         return None
 
-    temp_only = (seg_c is None or seg_c == 0.0)
+    temp_only = tylko_temp or (seg_c is None or seg_c == 0.0)
 
     def _w_widelkach(ki):
         t_odcz = data[ki][idx_t_odcz]
@@ -1520,6 +1524,24 @@ def _zmiana_trzymana(data, seg_dt0, j):
     return True
 
 
+def _rh_bez_znaczenia(t, rh):
+    """
+    Czy nastawa RH (t, rh) jest dla punktu bez znaczenia, gdy w pliku nie ma
+    higrometru wzorcowego — wilgotnosci i tak nie da sie wtedy wzorcowac.
+
+    Zlecenie 258 (same termometry Efento): 8,3 °C najpierw z RH 30 % (99 min),
+    potem z wylaczona wilgotnoscia, RH 0 (82 min). Zmiana RH dzielila punkt na dwa
+    krotsze niz 2 h i zaden nie trafial do obserwacji, choc temperatura stala 3 h.
+
+    Wyjatek jak w _process_segment: strefa SUSZENIA/postoju (T ~ pokojowa, niska
+    nastawa RH) — komora zaparkowana po pomiarze nie moze doklejac sie do punktu.
+    """
+    if t is None or rh is None:
+        return False
+    return not (rh > 0 and SUSZENIE_T_ZAKRES[0] <= t <= SUSZENIE_T_ZAKRES[1]
+                and rh <= SUSZENIE_RH_MAX)
+
+
 def _find_all_analysis_windows(data, min_stable, idx_t_odcz=5, idx_rh_odcz=6,
                                min_po=None, prog_temp=None, prog_rh=None):
     """
@@ -1542,6 +1564,7 @@ def _find_all_analysis_windows(data, min_stable, idx_t_odcz=5, idx_rh_odcz=6,
     n = len(data)
     i = 0
     pierwszy = True          # pierwszy segment z nastawami w pliku
+    bez_higrometru = bool(data) and all(w[3] is None for w in data)
     while i < n:
         seg_b, seg_c, seg_dt0 = data[i][1], data[i][2], data[i][0]
         if seg_b is None or seg_c is None or seg_dt0 is None:
@@ -1550,23 +1573,35 @@ def _find_all_analysis_windows(data, min_stable, idx_t_odcz=5, idx_rh_odcz=6,
 
         # Koniec bieżącego segmentu stabilnego (stałe B i C). Korekta nastawy T o kilka
         # dziesiatych (37 -> 37,3 -> 37,4, zeby lepiej trafic w punkt) to nadal ten sam
-        # punkt — liczona od nastawy na poczatku punktu. Zmiana RH zawsze konczy punkt.
+        # punkt — liczona od nastawy na poczatku punktu. Zmiana RH konczy punkt —
+        # chyba ze w calym pliku nie ma higrometru wzorcowego (patrz _rh_bez_znaczenia).
         # Korekta to zmiana TRZYMANA: nastawa przed nia i po niej stoi co najmniej
         # MIN_CZAS_NASTAWY_ODNIESIENIA. Krok rampy (nastawa zmienia sie co kilkadziesiat
         # sekund) konczy segment — inaczej rampa wejscia byla nastawa odniesienia,
         # a poczatek rampy wyjscia doklejal sie do konca punktu.
         j = i + 1
+        zmiany_rh = []
         while j < n:
             b, c = data[j][1], data[j][2]
-            if c != seg_c or b is None or abs(b - seg_b) > TOL_KOREKTY_NASTAWY_T + 1e-9:
+            if b is None or abs(b - seg_b) > TOL_KOREKTY_NASTAWY_T + 1e-9:
                 break
+            if c != data[j - 1][2]:
+                if not (bez_higrometru and _rh_bez_znaczenia(data[j - 1][1], data[j - 1][2])
+                        and _rh_bez_znaczenia(b, c)):
+                    break
+                zmiany_rh.append(j)
             if b != data[j - 1][1] and not _zmiana_trzymana(data, seg_dt0, j):
                 break
             j += 1
 
+        for k in zmiany_rh:
+            print(f"  [Tylko temperatura] T={data[k][1]}: nastawa RH {data[k - 1][2]:g} -> "
+                  f"{data[k][2]:g} o {data[k][0]:%H:%M} nie dzieli punktu — w pliku nie ma "
+                  f"higrometru wzorcowego, mierzona jest sama temperatura.")
         start_idx = _oblicz_start_okna(data, i, j, idx_t_odcz, idx_rh_odcz,
                                        min_stable, min_po, prog_temp, prog_rh,
-                                       pierwszy_w_pliku=pierwszy, ostatni_w_pliku=j >= n)
+                                       pierwszy_w_pliku=pierwszy, ostatni_w_pliku=j >= n,
+                                       tylko_temp=bool(zmiany_rh))
         pierwszy = False
         if start_idx is not None:
             windows.append((start_idx, j))
