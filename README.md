@@ -145,7 +145,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 <!-- AUTO:moduly_md -->
 | Plik | Linie | Funkcje | Rola |
 |---|---:|---:|---|
-| `analizuj_excele.py` | 1950 | 57 | Universal Excel/CSV parser for temperature & humidity data loggers. |
+| `analizuj_excele.py` | 2018 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 101 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1311 | 57 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
 | `cc_config.py` | 787 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
@@ -162,7 +162,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1030 testów | 57 plików `test_*.py` (unittest) |
+| `testy/` | — | 1040 testów | 58 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -224,7 +224,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1030 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1040 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -292,6 +292,12 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Raport Efento „Wzorcowanie rejestratorów” `.xls` (zlecenie 258):** wszystkie przyrządy projektu stoją
+  na jednym arkuszu (`1 - 2`) blokami obok siebie — `1: 28:2C:02:40:72:92` nad A, `2: 28:2C:02:40:E1:E8`
+  nad D, pod każdym własne `Czas pomiaru | Temperatura [°C]`. Krok 1 brał pierwszą kolumnę czasu i
+  temperatury → jeden przyrząd. Teraz każdy blok (kolumna czasu za kolumną wartości zaczyna nowy) idzie
+  do osobnego pliku z numerem MAC znad **swojego** bloku. Data + godzina albo UTC + czas lokalny obok siebie
+  to nadal jeden przyrząd. Log: `2 przyrzady obok siebie na arkuszu`, `przyrzad 2: kolumny D–E`.
 - **Krok 2: okno nie na zboczu** (`OBS_NARASTANIE`, 20 % kryterium; zlecenie 243, 01.12, 60,4 °C / 91,5 %):
   równo do 22:07, potem dołek RH; rozrzuty do 22:17 mieściły się w 50 % kryterium, więc 22:06–22:10 uchodziło
   za spokojne i jako najpóźniejsze szło do protokołu. Okno, w którym ocena (okno + 7 min) przewyższa rozrzut

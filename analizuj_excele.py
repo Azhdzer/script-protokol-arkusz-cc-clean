@@ -1160,6 +1160,88 @@ def scal_rozdzielona_date_i_godzine(df, probka=20):
     return nowy
 
 
+def bloki_przyrzadow_obok_siebie(kolumny):
+    """
+    Kilka przyrzadow OBOK SIEBIE na jednym arkuszu — raport Efento 'Wzorcowanie
+    rejestratorow' (arkusz '1 - 2'):
+
+        1: 28:2C:02:40:72:92 |                  | | 2: 28:2C:02:40:E1:E8 |
+        Czas pomiaru         | Temperatura [°C] | | Czas pomiaru         | Temperatura [°C]
+
+    Zwraca zakresy kolumn [(od, do), ...] — po jednym na przyrzad — albo [] gdy to
+    zwykla tabela jednego przyrzadu. Nowy blok zaczyna kolumna czasu stojaca ZA
+    kolumna wartosci; kilka kolumn czasu tuz obok siebie (data + godzina, UTC +
+    czas lokalny) to wciaz jeden przyrzad.
+    """
+    nazwy = ['' if str(k).startswith('Unnamed') else str(k) for k in kolumny]
+    bloki, od, ma_wartosc = [], None, False
+    for i, nazwa in enumerate(nazwy):
+        if TIME_KW.search(nazwa):
+            if od is None:
+                od = i
+            elif ma_wartosc:
+                bloki.append((od, i))
+                od, ma_wartosc = i, False
+        elif od is not None and (TEMP_KW.search(nazwa) or HUM_KW.search(nazwa)):
+            ma_wartosc = True
+    if od is not None and ma_wartosc:
+        bloki.append((od, len(nazwy)))
+    return bloki if len(bloki) >= 2 else []
+
+
+def _litera_kolumny(i):
+    """0 -> 'A', 25 -> 'Z', 26 -> 'AA' (do komunikatow w logu)."""
+    litery = ''
+    i += 1
+    while i:
+        i, r = divmod(i - 1, 26)
+        litery = chr(65 + r) + litery
+    return litery
+
+
+def _zapisz_tabele_przyrzadu(df, id_dev, filepath, output_dir, tag, sheet):
+    """
+    Tabela JEDNEGO przyrzadu (naglowek juz jako nazwy kolumn) -> plik wynikow.
+
+    Plik nazywa sie numerem przyrzadu z arkusza (id_dev), gdy go znaleziono —
+    inaczej '<raport><tag>'.
+    """
+    df = scal_rozdzielona_date_i_godzine(df)
+    t_cols    = find_cols(df.columns, TIME_KW)
+    temp_cols = find_cols(df.columns, TEMP_KW)
+    hum_cols  = find_cols(df.columns, HUM_KW)
+
+    if not t_cols:
+        print(f"      ✗ Brak kolumny czasu w arkuszu '{sheet}'")
+        return
+
+    times = build_times(df, t_cols)
+
+    if not temp_cols:
+        # Positional fallback
+        last_t_pos = max(df.columns.get_loc(c) for c in t_cols) if t_cols else -1
+        numeric_cols = [
+            c for c in df.columns
+            if df.columns.get_loc(c) > last_t_pos
+            and pd.to_numeric(df[c], errors='coerce').notna().sum() > len(df) * 0.4
+        ]
+        if not numeric_cols:
+            print(f"      ✗ Brak kolumny temperatury w arkuszu '{sheet}'")
+            return
+        temp_cols = [numeric_cols[0]]
+        if len(numeric_cols) >= 2:
+            hum_cols = [numeric_cols[1]]
+        print(f"      ⚠  Kolumny pozycyjne: T={temp_cols}, RH={hum_cols or '—'}")
+
+    temps = df[temp_cols[0]].apply(clean_num)
+    hums  = df[hum_cols[0]].apply(clean_num).tolist() if hum_cols else None
+    if id_dev:
+        print(f"      → identyfikator przyrzadu z arkusza: {id_dev}")
+        save_result(times.tolist(), temps.tolist(), hums, id_dev, output_dir, '')
+    else:
+        save_result(times.tolist(), temps.tolist(), hums, filepath.name, output_dir, tag)
+
+
 def parse_excel_inspect(filepath, output_dir):
     """Excel file: auto-detect sub-format per sheet."""
     ext    = filepath.suffix.lower()
@@ -1267,44 +1349,30 @@ def parse_excel_inspect(filepath, output_dir):
                     filepath, header=int(header_idx), engine=engine, sheet_name=sheet,
                     engine_kwargs=_ek(engine)
                 )
-                df = scal_rozdzielona_date_i_godzine(df)
-                t_cols    = find_cols(df.columns, TIME_KW)
-                temp_cols = find_cols(df.columns, TEMP_KW)
-                hum_cols  = find_cols(df.columns, HUM_KW)
-
-                if not t_cols:
-                    print(f"      ✗ Brak kolumny czasu w arkuszu '{sheet}'")
+                bloki = bloki_przyrzadow_obok_siebie(df.columns)
+                if bloki:
+                    print(f"      → {len(bloki)} przyrzady obok siebie na arkuszu "
+                          f"— kazdy do osobnego pliku")
+                    uzyte = set()
+                    for nr, (od, do) in enumerate(bloki, start=1):
+                        czesc = df.iloc[:, od:do].dropna(axis=1, how='all').dropna(how='all')
+                        # Numer przyrzadu nad JEGO blokiem ('2: 28:2C:02:40:E1:E8' w D1),
+                        # a nie pierwszy z arkusza — inaczej wszystkie dostalyby ten sam.
+                        _id_dev = _id_przyrzadu_z_arkusza(df_raw.iloc[:int(header_idx), od:do])
+                        if _id_dev in uzyte:
+                            _id_dev = None
+                        uzyte.add(_id_dev)
+                        ost = df.columns.get_loc(czesc.columns[-1]) if len(czesc.columns) else do - 1
+                        print(f"      · przyrzad {nr}: kolumny {_litera_kolumny(od)}–"
+                              f"{_litera_kolumny(ost)}")
+                        _zapisz_tabele_przyrzadu(czesc, _id_dev, filepath, output_dir,
+                                                 f"{tag}_{nr}", sheet)
                     continue
-
-                times = build_times(df, t_cols)
-
-                if not temp_cols:
-                    # Positional fallback
-                    last_t_pos = max(df.columns.get_loc(c) for c in t_cols) if t_cols else -1
-                    numeric_cols = [
-                        c for c in df.columns
-                        if df.columns.get_loc(c) > last_t_pos
-                        and pd.to_numeric(df[c], errors='coerce').notna().sum() > len(df) * 0.4
-                    ]
-                    if not numeric_cols:
-                        print(f"      ✗ Brak kolumny temperatury w arkuszu '{sheet}'")
-                        continue
-                    temp_cols = [numeric_cols[0]]
-                    if len(numeric_cols) >= 2:
-                        hum_cols = [numeric_cols[1]]
-                    print(f"      ⚠  Kolumny pozycyjne: T={temp_cols}, RH={hum_cols or '—'}")
-
-                temps = df[temp_cols[0]].apply(clean_num)
-                hums  = df[hum_cols[0]].apply(clean_num).tolist() if hum_cols else None
                 # Gdy w naglowku arkusza jest numer przyrzadu (np. adres MAC loggera
                 # Efento), nazywamy nim plik wynikowy — tak jak dla innych loggerow.
                 # Bez tego nazwa to '<raport>_<arkusz>' i nie da sie dopasowac do PZ.
-                _id_dev = _id_przyrzadu_z_arkusza(df_raw)
-                if _id_dev:
-                    print(f"      → identyfikator przyrzadu z arkusza: {_id_dev}")
-                    save_result(times.tolist(), temps.tolist(), hums, _id_dev, output_dir, '')
-                else:
-                    save_result(times.tolist(), temps.tolist(), hums, filepath.name, output_dir, tag)
+                _zapisz_tabele_przyrzadu(df, _id_przyrzadu_z_arkusza(df_raw), filepath,
+                                         output_dir, tag, sheet)
                 continue
             except Exception as e:
                 print(f"      ✗ Generic Excel parse error: {e}")
