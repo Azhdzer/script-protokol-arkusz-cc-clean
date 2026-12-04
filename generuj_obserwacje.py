@@ -110,6 +110,20 @@ ZAPAS_STABILNOSCI_PROC = C.liczba("OBS_ZAPAS_STAB", 20.0)
 # Takie okna odpadaja, gdy sa inne (zlecenie 243, 01.12, 60,4 °C / 91,5 %: rowno do 22:05,
 # potem dolek RH — wybrane bylo 22:06-22:10, na zboczu).
 NARASTANIE_PROC = C.liczba("OBS_NARASTANIE", 20.0)
+# Najrowniejszy wzorzec (zlecenie 243, 03.12, 25 °C / 92 %): trzy okna mialy ta sama ocene
+# K/L (60 %), a najpozniejsze konczylo sie juz na poczatku dolka — w 5 wierszach 96,3..97,0 %RH,
+# minute wczesniej 96,7..96,9. K i L patrza 15 min wstecz, wiec takiego dolka jeszcze nie widza.
+# Ze spokojnych okien (SPOKOJNE_OKNO_PROC / ZAPAS_STABILNOSCI_PROC) bierzemy wiec to, w ktorym
+# wzorzec w 5 wierszach jest najrowniejszy — jak na wykresie punktu: wilgotnosc wzorcowa (%rh),
+# w punkcie tylko-temperatura czujniki Pt100 (0,1 %RH / 0,01 °C).
+# Wylaczone = najpozniejsze spokojne okno, jak wczesniej.
+ROWNE_OKNO = C.flaga("OBS_ROWNE_OKNO", True)
+# Rozrzut wiekszy od najmniejszego najwyzej o tyle to nadal 'rowno' — z takich okien bierzemy
+# NAJPOZNIEJSZE (przyrzady dluzej dochodza do nastaw). Jeden krok wskazania wzorca: bez tego
+# roznica 0,0 / 0,1 %RH (szum ostatniej cyfry) cofala okno nawet o godzine (22.11, 35 °C).
+# 0 = scisle najrowniejsze okno.
+ROWNE_TOL_RH = C.liczba("OBS_ROWNE_TOL_RH", 0.1)
+ROWNE_TOL_T = C.liczba("OBS_ROWNE_TOL_T", 0.01)
 # zakres T [°C] charakterystyczny dla suszenia
 SUSZENIE_T_ZAKRES = (C.liczba("OBS_SUSZ_T_MIN", 21.0), C.liczba("OBS_SUSZ_T_MAX", 27.0))
 SUSZENIE_RH_MAX   = C.liczba("OBS_SUSZ_RH_MAX", 50.0)  # max RH [%] — ponizej tej wartosci punkt moze byc suszeniem
@@ -1632,7 +1646,8 @@ def _niestabilnosc(wiersz, idx_l, temp_only):
     return wynik
 
 
-def _wybierz_okno(kandydaci, zapas, alternatywa=None, spokojne=0.0):
+def _wybierz_okno(kandydaci, zapas, alternatywa=None, spokojne=0.0, rownosc=None,
+                  zmiana_rownosci=None, tol_rownosci=0.0):
     """
     kandydaci: [(ocena, [5 indeksow]), ...] w kolejnosci czasu.
 
@@ -1641,16 +1656,68 @@ def _wybierz_okno(kandydaci, zapas, alternatywa=None, spokojne=0.0):
     do nastaw wolniej niz komora, a wszystkie kandydaty i tak spelniaja kryterium.
     Zapas i spokojne 0 = najlepsza ocena (remis -> pozniejsze okno). Gdy wybrane okno nie jest
     najlepszym — najlepsze trafia do `alternatywa` jako (ocena_najl, okno, ocena_wybr).
+
+    rownosc(okno) -> rozrzut wzorca w 5 wierszach (zaokraglony) albo None: wsrod okien
+    w granicy wygrywa najpozniejsze z rozrzutem najwyzej o `tol_rownosci` wiekszym od
+    najmniejszego (patrz ROWNE_OKNO). Gdy to zmienia wybor, do `zmiana_rownosci` trafia
+    (okno_najpozniejsze, jego_rozrzut, rozrzut_wybr).
     """
     if not kandydaci:
         return None
     najlepsza = min(s for s, _o in kandydaci)
     najlepsze = [o for s, o in kandydaci if s == najlepsza][-1]
     granica = max(najlepsza + zapas, spokojne)
-    wybrana, wybrane = [(s, o) for s, o in kandydaci if s <= granica + 1e-9][-1]
+    w_granicy = [(s, o) for s, o in kandydaci if s <= granica + 1e-9]
+    wybrana, wybrane = w_granicy[-1]
+    if rownosc is not None:
+        znane = [(r, s, o) for (s, o), r in zip(w_granicy, map(rownosc, (o for _s, o in w_granicy)))
+                 if r is not None]
+        if znane:
+            r_min = min(r for r, _s, _o in znane)
+            r_wybr, s_wybr, o_wybr = [x for x in znane
+                                      if x[0] <= r_min + (tol_rownosci or 0.0) + 1e-9][-1]
+            if o_wybr != wybrane and zmiana_rownosci is not None:
+                zmiana_rownosci.append((wybrane, rownosc(wybrane), r_wybr))
+            wybrana, wybrane = s_wybr, o_wybr
     if alternatywa is not None and wybrane != najlepsze:
         alternatywa.append((najlepsza, najlepsze, wybrana))
     return wybrane
+
+
+def _wzorce(rows, file_type='CC'):
+    """
+    Wskazania wzorca dla kazdego wiersza pliku: (%rh higrometru, (T czujnikow Pt100, ...)).
+    CC: kolumna I (%rh) i J (tempCh001); CC-04: '%rh' i tempCh czterech kanalow glownych —
+    tak jak na wykresie punktu. Brak/'brak'/NaN = None.
+    """
+    if file_type == 'CC04':
+        i_rh = CC04_KOLUMNY.index('%rh')
+        i_t = [CC04_KOLUMNY.index(f'tempCh{ch}') for ch in CC04_KANALY_GLOWNE]
+    else:
+        i_rh, i_t = 8, [9]
+
+    def g(row, i):
+        return _s_to_float(row[i]) if i < len(row) else None
+    return [(g(row, i_rh), tuple(g(row, i) for i in i_t)) for row in rows]
+
+
+def _rozrzut_wzorca(wzorce, okno, temp_only, kanaly=(0,)):
+    """
+    Rozrzut wzorca w wierszach okna, zaokraglony jak w podpisie wykresu punktu: wilgotnosc
+    wzorcowa do 0,1 %RH, a w punkcie tylko-temperatura najwiekszy rozrzut uzytych czujnikow
+    Pt100 do 0,01 °C. None, gdy brakuje wskazan (np. kanal 'brak').
+    """
+    if temp_only:
+        rozrzuty = []
+        for k in kanaly:
+            v = [wzorce[i][1][k] if k < len(wzorce[i][1]) else None for i in okno]
+            if all(x is not None for x in v):
+                rozrzuty.append(max(v) - min(v))
+        return round(max(rozrzuty), 2) if rozrzuty else None
+    v = [wzorce[i][0] for i in okno]
+    if any(x is None for x in v):
+        return None
+    return round(max(v) - min(v), 1)
 
 
 def _bez_narastania(kandydaci, score_fn, data):
@@ -1672,7 +1739,7 @@ def _bez_narastania(kandydaci, score_fn, data):
 
 
 def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, alternatywa=None,
-                           prog=None):
+                           prog=None, rownosc=None, tol_rownosci=0.0):
     """
     Bezposrednia optymalizacja po wyniku score_fn.
 
@@ -1687,7 +1754,8 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
        wiersze mowia, czy w oknie nie zaczela sie juz ucieczka komory.
     3. Odpadaja okna, po ktorych w tym czasie kryterium przestaje byc spelnione (prog).
     4. Z pozostalych: najpozniejsze spokojne, a gdy takich nie ma — najpozniejsze
-       z ocena w zapasie od najlepszej (patrz _wybierz_okno).
+       z ocena w zapasie od najlepszej (patrz _wybierz_okno). Z `rownosc` (rozrzut wzorca
+       w oknie) — sposrod nich to z najrowniejszym wzorcem (ROWNE_OKNO).
 
     Zwraca liste 5 indeksow (0-based do `data`) lub None.
     """
@@ -1777,8 +1845,19 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
               f"nastawy — reprezentanci wybrani az do konca punktu.")
         kandydaci = _kandydaci(False) or _kandydaci(False, z_prog=False)
 
+    zmiana_rownosci = []
     wybrane = _wybierz_okno(kandydaci, ZAPAS_STABILNOSCI_PROC / 100.0, alternatywa,
-                            spokojne=SPOKOJNE_OKNO_PROC / 100.0)
+                            spokojne=SPOKOJNE_OKNO_PROC / 100.0, rownosc=rownosc,
+                            zmiana_rownosci=zmiana_rownosci, tol_rownosci=tol_rownosci)
+    if zmiana_rownosci:
+        okno_p, r_p, r_w = zmiana_rownosci[0]
+
+        def hm(o):
+            return (f"{data[o[0]][0] + datetime.timedelta(seconds=30):%H:%M}–"
+                    f"{data[o[-1]][0] + datetime.timedelta(seconds=30):%H:%M}")
+        print(f"      [Rownosc] okno {hm(wybrane)}: rozrzut wzorca w 5 wierszach {r_w:g}; "
+              f"najpozniejsze spokojne {hm(okno_p)} mialo "
+              f"{'-' if r_p is None else format(r_p, 'g')}.")
     if wybrane and prog is not None:
         zerwanie = next((t for t, s in oceny if t > data[wybrane[-1]][0] and s > prog + 1e-9), None)
         if zerwanie is not None:
@@ -1926,7 +2005,7 @@ def _oznacz_alternatywe(ws, alternatywa, n_cols):
 
 
 def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
-                     punkt_z_pz=False):
+                     punkt_z_pz=False, wzorce=None):
     """
     Analizuje jeden segment i koloruje go w arkuszu obserwacji:
       • komora NIE osiagnela nastawy  -> POMIJAMY (to nie punkt, tylko przejscie/suszenie),
@@ -1938,6 +2017,9 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
     zgadujemy juz, czy to punkt pomiarowy: PZ o tym przesadza. Rozbieznosc nastawy z
     odczytem komory (np. nastawa 7,5 %RH, a komora trzyma ~13,7 % — przy tak niskiej
     wilgotnosci to normalne) daje wtedy POMARANCZOWY z uwaga, a nie pominiecie punktu.
+
+    `wzorce` — wynik _wzorce(rows): wskazania wzorca do wyboru najrowniejszego okna
+    (ROWNE_OKNO). None = najpozniejsze spokojne okno.
 
     Zwraca krotke (rep_indices, powod):
       powod = None  -> punkt zielony (OK),
@@ -1995,6 +2077,11 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
 
     # Score function (wspolna dla sciezki normalnej i awaryjnej): ulamek kryterium
     score_fn = lambda i: _niestabilnosc(data[i], idx_l, temp_only)
+    rownosc = None
+    tol_rownosci = ROWNE_TOL_T if temp_only else ROWNE_TOL_RH
+    if ROWNE_OKNO and wzorce:
+        kanaly = [j - 4 for j in idx_l]     # pozycje kanalow w krotce T wzorca
+        rownosc = lambda okno: _rozrzut_wzorca(wzorce, okno, temp_only, kanaly)
 
     powod       = None    # None => zielony (OK); tekst => pomaranczowy (przyczyna)
     rep_indices = None
@@ -2059,7 +2146,8 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
             powod = f"punkt niestabilny — w zadnym momencie nie spelniono warunku: {warunek_txt}"
         else:
             rep_indices = _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn,
-                                                 alternatywa=alternatywa, prog=1.0)
+                                                 alternatywa=alternatywa, prog=1.0,
+                                                 rownosc=rownosc, tol_rownosci=tol_rownosci)
             if rep_indices is None:
                 powod = f"komora za malo stabilna — brak 5 kolejnych minut, gdzie {warunek_txt}"
 
@@ -2240,6 +2328,7 @@ def analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=None):
       - oznacza 5 wierszy reprezentacyjnych (#A9D08E + bold)
     """
     data = _prepare_data_cc04(rows) if file_type == 'CC04' else _prepare_data(rows)
+    wzorce = _wzorce(rows, file_type)   # do wyboru najrowniejszego okna (ROWNE_OKNO)
 
     # pozycje odczytow komory w krotce: Todczytana / RHodczytana
     idx_t_odcz  = 8 if file_type == 'CC04' else 5
@@ -2262,7 +2351,7 @@ def analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=None):
         found = ostrzezenia = 0
         for num, ((start_idx, end_idx), punkt_pz) in enumerate(filtered, 1):
             rep_idx, powod = _process_segment(ws, data, start_idx, end_idx, num, file_type,
-                                              punkt_z_pz=True)
+                                              punkt_z_pz=True, wzorce=wzorce)
             if rep_idx is not None:
                 found += 1
                 if powod:
@@ -2353,7 +2442,8 @@ def analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=None):
     found = 0
     ostrzezenia = 0
     for num, (start_idx, end_idx) in enumerate(filtered, 1):
-        rep_idx, powod = _process_segment(ws, data, start_idx, end_idx, num, file_type)
+        rep_idx, powod = _process_segment(ws, data, start_idx, end_idx, num, file_type,
+                                          wzorce=wzorce)
         if rep_idx is not None:
             found += 1
             if powod:

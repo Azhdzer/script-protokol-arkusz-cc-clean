@@ -287,6 +287,23 @@ _OBSERWACJA = [
             "tyle % kryterium wzgledem startu okna, stoi na poczatku zmiany w komorze — "
             "odpada, gdy sa inne okna. Np. rowno do 22:05, potem dolek RH: okno konczy "
             "sie przed dolkiem, a nie w nim."),
+    _U("OBS_ROWNE_OKNO", "Najrowniejszy wzorzec wsrod spokojnych okien", "flaga", True, "obs",
+       grupa="Okno analizy",
+       opis="Sposrod spokojnych okien (K/L jak wyzej) bierzemy to, w ktorym wzorzec w 5 "
+            "wierszach jest najrowniejszy — jak na wykresie punktu: wilgotnosc wzorcowa, "
+            "w punkcie tylko-temperatura czujniki Pt100. K i L patrza 15 min wstecz, wiec "
+            "nie widza dolka, ktory zaczyna sie w samym oknie. Wylaczone = zawsze "
+            "najpozniejsze spokojne okno."),
+    _U("OBS_ROWNE_TOL_RH", "Rowny wzorzec — tolerancja wilgotnosci", "liczba", 0.1, "obs",
+       poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" %RH",
+       minimum=0.0, maksimum=5.0, krok_wart=0.1,
+       opis="Rozrzut wzorca wiekszy od najmniejszego najwyzej o tyle to nadal 'rowno' — "
+            "z takich okien bierzemy najpozniejsze. 0,1 = jeden krok wskazania (szum "
+            "ostatniej cyfry nie cofa okna). 0 = scisle najrowniejsze okno."),
+    _U("OBS_ROWNE_TOL_T", "Rowny wzorzec — tolerancja temperatury", "liczba", 0.01, "obs",
+       poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" °C",
+       minimum=0.0, maksimum=1.0, krok_wart=0.01,
+       opis="Jak wyzej, dla punktow tylko-temperatura (czujniki Pt100)."),
     _U("OBS_PROG_RH", "Widelki wejscia — wilgotnosc", "liczba", 3.0, "obs",
        poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" %",
        minimum=0.0, maksimum=100.0,
