@@ -109,6 +109,53 @@ class TestRowneOkno(unittest.TestCase):
         self.assertIsNone(powod)
         self.assertLess(godz[-1], "14:30")
 
+
+# Zlecenie 244, 07.12, 23 °C / 7,5 %RH: fala wilgotnosci ~25 min, K ponad progiem 0,45 przez
+# caly punkt (pomaranczowy). Na dnie fali K najgorsze (15 min wstecz widzi cale zejscie),
+# a wzorzec stoi.
+FALA = [12.8, 12.9, 13.0, 13.1, 13.1, 13.2, 13.1, 13.1, 13.0, 12.9, 12.8, 12.7, 12.6, 12.5,
+        12.5, 12.4, 12.4, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 13.0, 13.0, 13.1, 13.0, 12.9,
+        12.8, 12.7]
+K_FALA = [0.6] * 14 + [0.8] * 7 + [0.6] * 9
+
+
+class TestPunktPomaranczowy(unittest.TestCase):
+
+    def test_dno_fali_zamiast_najmniej_zlego_k(self):
+        godz, powod, log = segment(wiersze(FALA, k=K_FALA, t=23.0, rh=7.5))
+        self.assertIn("punkt niestabilny", powod)
+        self.assertEqual(godz, ["14:15", "14:16", "14:17", "14:18", "14:19"])   # 12,4..12,6
+        self.assertIn("[Rownosc] punkt pomaranczowy: okno 14:15–14:19", log)
+
+    def test_wylaczone_najmniej_zle_k(self):
+        with mock.patch.object(G, "ROWNE_OKNO", False):
+            godz, powod, log = segment(wiersze(FALA, k=K_FALA, t=23.0, rh=7.5))
+        self.assertIn("punkt niestabilny", powod)
+        self.assertEqual(godz[-1], "14:06")
+        self.assertNotIn("[Rownosc]", log)
+
+    def test_komentarz_w_arkuszu(self):
+        data = G._prepare_data(wiersze(FALA, k=K_FALA, t=23.0, rh=7.5))
+        ws = openpyxl.Workbook().active
+        for c in range(1, 13):
+            ws.cell(1, c).value = "x"
+        with redirect_stdout(io.StringIO()):
+            G._process_segment(ws, data, 0, len(data), 1, "CC", wzorce=G._wzorce(
+                wiersze(FALA, k=K_FALA, t=23.0, rh=7.5)))
+        teksty = [c.value for r in ws.iter_rows() for c in r if isinstance(c.value, str)]
+        self.assertTrue(any("Wybrano 5 wierszy z najrowniejszym wzorcem" in t for t in teksty))
+
+    def test_okna_z_kryterium_maja_pierwszenstwo(self):
+        # Punkt pomaranczowy z innego powodu (np. komora nie utrzymala nastawy): okna, w ktorych
+        # K/L jest w normie, wygrywaja z rowniejszymi spoza kryterium.
+        data = [(T0 + datetime.timedelta(minutes=i), 25.0, 50.0, 0.5 if i < 15 else 2.0, 0.02,
+                 25.0, 50.0) for i in range(40)]
+        r = lambda o: 0.3 if o[0] < 15 else 0.0
+        with redirect_stdout(io.StringIO()):
+            reps = G._find_best_minute_reps(data, list(range(40)), 0, 40, lambda i: data[i][3],
+                                            rownosc=r, wg_rownosci=True)
+        self.assertLess(reps[-1], 15)
+
     def test_punkt_tylko_temperatura_wg_pt100(self):
         # RH = 0: liczy sie temperatura wzorca; skok Pt100 o 14:24.
         t_wz = [25.003] * 24 + [25.04] + [25.003] * 5

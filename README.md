@@ -151,7 +151,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `analizuj_excele.py` | 2018 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 104 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1429 | 63 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
-| `cc_config.py` | 826 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
+| `cc_config.py` | 828 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
 | `cc_szablon_przetwornika.py` | 536 | 21 | szablon arkusza obliczeniowego dla PRZETWORNIKA. |
@@ -159,14 +159,14 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5193 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5224 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1092 testów | 61 plików `test_*.py` (unittest) |
+| `testy/` | — | 1096 testów | 61 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1092 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1096 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,15 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: punkt pomarańczowy — okno wg równości wzorca** (`OBS_ROWNE_OKNO`; zlecenie 244, 07.12,
+  23 °C / 7,5 %RH): komora kołysała wilgotnością falą ~25 min (12,4..13,2 %RH), K przez cały punkt
+  0,53..0,78 przy progu 0,45 — kryterium nigdzie niespełnione. Dotąd brane było „najmniej złe K”, czyli
+  zbocze fali 10:20–10:24 (12,8 → 12,5, rozrzut 0,3): K patrzy 15 min wstecz, więc na dnie fali widzi całe
+  zejście i jest najgorsze, choć wzorzec tam stoi, a spóźnione przyrządy mają najmniejszy błąd. Teraz
+  w punkcie pomarańczowym wygrywa okno z najrówniejszym wzorcem (z tolerancją `OBS_ROWNE_TOL_*`, bez filtra
+  zbocza), a okna spełniające K/L z 7 min po nich mają pierwszeństwo → 10:23–10:27 (0,2 %RH). Komentarz
+  w arkuszu: „Wybrano 5 wierszy z najrówniejszym wzorcem”. Na 39 punktach lokalnych TXT zmienia tylko ten.
+  Log: `[Rownosc] punkt pomaranczowy`.
 - **Krok 2: najrówniejszy wzorzec wśród spokojnych okien** (`OBS_ROWNE_OKNO`; zlecenie 243, 03.12,
   25 °C / 92 %): trzy okna miały tę samą ocenę K/L (60 % kryterium), a jako najpóźniejsze szło 02:50–02:54 —
   ostatni wiersz już na początku dołka, wilgotność wzorcowa 96,3..97,0 %RH. K i L patrzą 15 min wstecz,

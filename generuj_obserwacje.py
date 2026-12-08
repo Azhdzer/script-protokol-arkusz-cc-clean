@@ -1739,7 +1739,7 @@ def _bez_narastania(kandydaci, score_fn, data):
 
 
 def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, alternatywa=None,
-                           prog=None, rownosc=None, tol_rownosci=0.0):
+                           prog=None, rownosc=None, tol_rownosci=0.0, wg_rownosci=False):
     """
     Bezposrednia optymalizacja po wyniku score_fn.
 
@@ -1756,6 +1756,9 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
     4. Z pozostalych: najpozniejsze spokojne, a gdy takich nie ma — najpozniejsze
        z ocena w zapasie od najlepszej (patrz _wybierz_okno). Z `rownosc` (rozrzut wzorca
        w oknie) — sposrod nich to z najrowniejszym wzorcem (ROWNE_OKNO).
+    wg_rownosci=True (punkt pomaranczowy): wszystkie okna z odstepem od konca punktu (bez
+    filtra zbocza i zapasu K/L), wygrywa najrowniejszy wzorzec; okna spelniajace kryterium
+    z 7 min po nich maja pierwszenstwo.
 
     Zwraca liste 5 indeksow (0-based do `data`) lub None.
     """
@@ -1827,6 +1830,24 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
             wynik.append((ocena, okno))
         return wynik
 
+    def hm(o):
+        return (f"{data[o[0]][0] + datetime.timedelta(seconds=30):%H:%M}–"
+                f"{data[o[-1]][0] + datetime.timedelta(seconds=30):%H:%M}")
+
+    if wg_rownosci and rownosc is not None:
+        # Punkt pomaranczowy: K/L nie wskaze tu dobrego okna (patrz _fallback_reprezentanci).
+        # Okna, po ktorych kryterium jest spelnione, maja pierwszenstwo, gdy sa.
+        pula = [(s, o) for s, o in (_kandydaci(True, z_prog=False)
+                                    or _kandydaci(False, z_prog=False))
+                if rownosc(o) is not None]
+        if not pula:
+            return None
+        pula = [(s, o) for s, o in pula if s <= 1.0 + 1e-9] or pula
+        wybrane = _wybierz_okno(pula, float("inf"), rownosc=rownosc, tol_rownosci=tol_rownosci)
+        print(f"      [Rownosc] punkt pomaranczowy: okno {hm(wybrane)} wg rownosci wzorca "
+              f"(rozrzut 5 wierszy {rownosc(wybrane):g}), a nie najmniejszego K/L.")
+        return wybrane
+
     kandydaci = _kandydaci(True)
     kandydaci = _bez_narastania(kandydaci, score_fn, data)
     if not kandydaci and prog is not None:
@@ -1851,10 +1872,6 @@ def _find_best_minute_reps(data, valid_indices, start_idx, end_idx, score_fn, al
                             zmiana_rownosci=zmiana_rownosci, tol_rownosci=tol_rownosci)
     if zmiana_rownosci:
         okno_p, r_p, r_w = zmiana_rownosci[0]
-
-        def hm(o):
-            return (f"{data[o[0]][0] + datetime.timedelta(seconds=30):%H:%M}–"
-                    f"{data[o[-1]][0] + datetime.timedelta(seconds=30):%H:%M}")
         print(f"      [Rownosc] okno {hm(wybrane)}: rozrzut wzorca w 5 wierszach {r_w:g}; "
               f"najpozniejsze spokojne {hm(okno_p)} mialo "
               f"{'-' if r_p is None else format(r_p, 'g')}.")
@@ -1950,14 +1967,26 @@ def _reps_ostatnie_minuty(data, start_idx, end_idx, k=5):
     return [by_min[m] for m in minuty[-k:]]
 
 
-def _fallback_reprezentanci(data, start_idx, end_idx, score_fn):
+def _fallback_reprezentanci(data, start_idx, end_idx, score_fn, rownosc=None, tol_rownosci=0.0):
     """
     Wybor reprezentantow BEZ twardych kryteriow (K/L, filtr nastawy) — dla punktow,
     ktore kryterium NIE przeszly, ale i tak chcemy je pokazac/wpisac (na pomaranczowo).
-    Najpierw najlepsze 5 kolejnych minut wg score_fn; gdy sie nie da — 5 ostatnich minut.
+
+    Z `rownosc` (ROWNE_OKNO): okno z najrowniejszym wzorcem. Zlecenie 244, 07.12, 23 °C /
+    7,5 %RH: komora kolysala wilgotnoscia fala ~25 min (12,4..13,2 %RH), K przez caly punkt
+    0,53..0,78 przy progu 0,45. 'Najmniej zle K' lapalo zbocze fali (12,8 -> 12,5), bo K patrzy
+    15 min wstecz i na dnie fali widzi cale zejscie — a tam wzorzec stoi, a przyrzady,
+    spoznione wzgledem komory, maja najmniejszy blad.
+    Bez `rownosc` albo bez wskazan wzorca: najlepsze 5 kolejnych minut wg score_fn;
+    gdy sie nie da — 5 ostatnich minut.
     """
     valid = [i for i in range(start_idx, end_idx)
              if data[i][0] is not None and score_fn(i) is not None]
+    if rownosc is not None:
+        reps = _find_best_minute_reps(data, valid, start_idx, end_idx, score_fn, rownosc=rownosc,
+                                      tol_rownosci=tol_rownosci, wg_rownosci=True)
+        if reps:
+            return reps
     reps = _find_best_minute_reps(data, valid, start_idx, end_idx, score_fn)
     if reps:
         return reps
@@ -1984,7 +2013,8 @@ def _oznacz_blok(ws, data, start_idx, end_idx, rep_indices, n_cols,
         _apply_bold(ws, 2 + i, n_cols)
     if powod:
         kom = ws.cell(row=2 + rep_indices[0], column=n_cols + 2)   # +1 zajmuje znacznik nr punktu
-        kom.value = f"UWAGA (nie na zielono): {powod}. Wybrano 5 wierszy najblizszych czasowo."
+        kom.value = (f"UWAGA (nie na zielono): {powod}. Wybrano 5 wierszy "
+                     + ("z najrowniejszym wzorcem." if ROWNE_OKNO else "najblizszych czasowo."))
         kom.fill  = fill_dark
         fo = kom.font
         kom.font = Font(name=fo.name, size=fo.size, bold=True, italic=True, color='9C5700')
@@ -2177,7 +2207,8 @@ def _process_segment(ws, data, start_idx, end_idx, seg_num, file_type='CC',
         return rep_indices, None
 
     # 3b) POMARANCZOWY — kryterium niespelnione: nie pomijamy, wybieramy najblizsze po czasie
-    fb = _fallback_reprezentanci(data, start_idx, end_idx, score_fn)
+    fb = _fallback_reprezentanci(data, start_idx, end_idx, score_fn, rownosc=rownosc,
+                                 tol_rownosci=tol_rownosci)
     if not fb:
         print(f"    [POMINIETO] {powod} — brak nawet danych zastepczych.")
         return None, None

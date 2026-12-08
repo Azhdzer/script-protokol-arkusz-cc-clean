@@ -292,8 +292,10 @@ _OBSERWACJA = [
        opis="Sposrod spokojnych okien (K/L jak wyzej) bierzemy to, w ktorym wzorzec w 5 "
             "wierszach jest najrowniejszy — jak na wykresie punktu: wilgotnosc wzorcowa, "
             "w punkcie tylko-temperatura czujniki Pt100. K i L patrza 15 min wstecz, wiec "
-            "nie widza dolka, ktory zaczyna sie w samym oknie. Wylaczone = zawsze "
-            "najpozniejsze spokojne okno."),
+            "nie widza dolka, ktory zaczyna sie w samym oknie. Punkt pomaranczowy (kryterium "
+            "nigdzie niespelnione, np. fala wilgotnosci przy 7,5 %RH): okno wg samej "
+            "rownosci wzorca zamiast 'najmniej zlego' K/L. Wylaczone = zawsze najpozniejsze "
+            "spokojne okno, a w punkcie pomaranczowym najmniejsze K/L."),
     _U("OBS_ROWNE_TOL_RH", "Rowny wzorzec — tolerancja wilgotnosci", "liczba", 0.1, "obs",
        poziom=ZAAWANSOWANY, grupa="Okno analizy", przyrostek=" %RH",
        minimum=0.0, maksimum=5.0, krok_wart=0.1,
