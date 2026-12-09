@@ -931,18 +931,23 @@ def punkty_wg_pozycji(text, pozycje=None):
     return mapa
 
 
-def wczytaj_punkty_przyrzadow(folder_pz):
+def wczytaj_punkty_przyrzadow(folder_pz, zlecenia=None):
     """
     Mapa: nr fabryczny/ewidencyjny przyrzadu -> punkty ZAMOWIONE wlasnie dla niego.
 
     Jeden wsad komory obsluguje kilka zlecen i kilka przyrzadow, a kazdy przyrzad bywa
     zamowiony na INNE punkty. Protokol zawiera sume punktow, wiec odczyty przyrzadu w
     punktach spoza JEGO zamowienia sa zbedne — dzieki tej mapie mozna je wyszarzyc.
+
+    `zlecenia` — numery zlecen biezacego pomiaru: ich PZ czytamy NAJPIERW, wiec gdy ten
+    sam przyrzad lezy tez w PZ innego zlecenia (ponowne wzorcowanie), wygrywaja punkty
+    z biezacego. PZ innych zlecen zostaja jako zapas dla przyrzadow spoza nich.
     """
     wynik = {}
     if not _PDF_OK or not os.path.isdir(folder_pz):
         return wynik
-    for path in pliki_pz(folder_pz):
+    pasujace, pozostale = podziel_pz_wg_zlecen(pliki_pz(folder_pz), zlecenia)
+    for path in pasujace + pozostale:
         try:
             reader = PdfReader(path)
             text = "\n".join((p.extract_text() or "") for p in reader.pages)
@@ -972,19 +977,24 @@ def _opis_punktow(punkty):
     return ", ".join(f"{t:g}C/{rh:g}%" if rh is not None else f"{t:g}C" for t, rh in punkty)
 
 
-def wczytaj_punkty(folder_pz):
+def wczytaj_punkty(folder_pz, zlecenia=None):
     """
-    Punkty zamowione we WSZYSTKICH PZ z folderu i we wszystkich ich pozycjach.
+    Punkty zamowione w PZ z folderu i we wszystkich ich pozycjach.
 
     Jeden wsad komory obsluguje zwykle kilka zlecen, a w kazdym zleceniu kazdy przyrzad
     moze miec inny zestaw punktow. Do obserwacji potrzebna jest ICH SUMA — bez powielania
     punktow zamowionych przez kilka przyrzadow (to jeden i ten sam wsad komory).
     Zwraca liste (temperatura, wilgotnosc|None). Cicha gdy brak folderu/pypdf.
+
+    `zlecenia` — numery zlecen biezacego pomiaru (z nazwy TXT, np. '242, 245, 256').
+    Liczymy wtedy tylko ICH PZ: folder PZ zbiera PDF-y kolejnych zlecen, a punkty
+    innego wsadu (244: 23/30 z PZ 242) trafialy do protokolu jako zamowione.
     """
     if not _PDF_OK or not os.path.isdir(folder_pz):
         return []
+    pasujace, pozostale = podziel_pz_wg_zlecen(pliki_pz(folder_pz), zlecenia, opis=True)
     grupy = []
-    for path in pliki_pz(folder_pz):
+    for path in pasujace:
         try:
             reader = PdfReader(path)
             text = "\n".join((p.extract_text() or "") for p in reader.pages)
@@ -1039,6 +1049,83 @@ def pliki_pz(folder_pz):
             znane.add(klucz)
             wynik.append(cel)
     return wynik
+
+
+# ── Ktore PZ dotycza biezacego pomiaru ────────────────────────────────────────
+# Folder PZ zbiera PDF-y kolejnych zlecen (242, 243, 244, 245, 256 naraz). Pomiar
+# 244 bral punkty i przyrzady ze WSZYSTKICH: w protokole bylo 47 przyrzadow zamiast
+# 2, punkt 23/30 z PZ 242 jako zamowiony, a przyrzady 242/243 mialy wyszarzone
+# punkty 23/10 i 23/80 zamowione w PZ 244. Numer zlecenia pomiaru jest w nazwie
+# TXT ('2026-12-08 14.32_244.txt', '..._242, 245, 256.txt').
+
+# 'PZ 244_LA_TH_2026.pdf', 'PZ 552_LA_T_2026.pdf'
+_RE_ZLECENIE_W_NAZWIE_PZ = re.compile(r'(\d+)\s*_\s*LA\s*_', re.I)
+# 'Numer zlecenia laboratorium: 119/LA/TH/2026', 'Numery zleceń laboratorium: 182/LA/TH/2026; 425/LA/T/2026'
+_RE_LINIA_ZLECEN = re.compile(
+    r'(?:Numer(?:y)?\s+zlece(?:nia|ń|n)\s+laboratorium|Order\s+numbers?)\s*:\s*([^\n]+)', re.I)
+_ZLECENIA_PZ_CACHE = {}
+
+
+def numery_zlecen(tekst):
+    """Numery zlecen z numeru pomiaru: '242, 245, 256' -> {'242', '245', '256'}."""
+    return {str(int(n)) for n in re.findall(r'\d+', str(tekst or ''))}
+
+
+def zlecenia_pz(path):
+    """
+    Numery zlecen, ktorych dotyczy PZ: z nazwy pliku ORAZ z linii 'Numer(y) zlecen
+    laboratorium' (PZ bywa wspolny dla kilku zlecen, a skrot .lnk prowadzi do PDF-u
+    nazwanego numerem innego zlecenia). Pusty zbior, gdy nic nie znaleziono.
+    """
+    try:
+        klucz = (os.path.normcase(os.path.abspath(path)), os.path.getmtime(path))
+    except OSError:
+        klucz = None
+    if klucz in _ZLECENIA_PZ_CACHE:
+        return _ZLECENIA_PZ_CACHE[klucz]
+    nry = {str(int(n)) for n in _RE_ZLECENIE_W_NAZWIE_PZ.findall(os.path.basename(path))}
+    if _PDF_OK:
+        try:
+            text = "\n".join((p.extract_text() or "") for p in PdfReader(path).pages)
+            m = _RE_LINIA_ZLECEN.search(text)
+            if m:
+                nry |= {str(int(n)) for n in re.findall(r'(\d+)\s*/\s*LA\s*/', m.group(1), re.I)}
+        except Exception:
+            pass                       # numer z samej nazwy pliku
+    if klucz is not None:
+        _ZLECENIA_PZ_CACHE[klucz] = nry
+    return nry
+
+
+def podziel_pz_wg_zlecen(pliki, zlecenia, opis=False):
+    """
+    (pasujace, pozostale) — PZ zlecen biezacego pomiaru i PZ innych zlecen.
+
+    Bez numerow zlecen albo gdy ZADEN PZ do nich nie pasuje -> (wszystkie, []), czyli
+    jak dawniej (nazwa TXT bez numeru zlecenia, PZ nazwany inaczej). `opis` = wypisz,
+    ktore PZ wziete, a ktore pominiete.
+    """
+    pliki = list(pliki)
+    zlecenia = set(zlecenia or ())
+    if not zlecenia or not pliki:
+        return pliki, []
+    pasujace = [p for p in pliki if zlecenia_pz(p) & zlecenia]
+    pozostale = [p for p in pliki if p not in pasujace]
+    nr = ", ".join(sorted(zlecenia, key=lambda s: (len(s), s)))
+    if not pasujace:
+        if opis:
+            print(f"  [PZ] Zaden PZ nie dotyczy zlecenia {nr} — biore wszystkie PZ z folderu.")
+        return pliki, []
+    if opis and pozostale:
+        print(f"  [PZ] Pomiar zlecenia {nr}: biore {', '.join(os.path.basename(p) for p in pasujace)}; "
+              f"pomijam PZ innych zlecen: {', '.join(os.path.basename(p) for p in pozostale)}")
+    return pasujace, pozostale
+
+
+def klucze_przyrzadow(lista):
+    """Znormalizowane nr fabryczne i ewidencyjne przyrzadow z listy PZ."""
+    return {k for p in (lista or ())
+            for k in (normalizuj_serial(p.nr_fabr), normalizuj_serial(p.nr_ewid)) if k}
 
 
 # Blok 'UWAGA:' za lista obiektow:
@@ -1198,10 +1285,16 @@ def parsuj_tekst(text):
     return przyrzady
 
 
-def wczytaj_pz(folder_pz):
+def wczytaj_pz(folder_pz, zlecenia=None):
     """
-    Wczytuje wszystkie PDFy z folder_pz -> dict[normalizuj_serial(nr_fabr) -> PZPrzyrzad].
-    Zwraca (mapa, lista_wszystkich). Cichy gdy brak folderu/plikow.
+    Wczytuje PDFy z folder_pz -> dict[normalizuj_serial(nr_fabr) -> PZPrzyrzad].
+    Zwraca (mapa, lista). Cichy gdy brak folderu/plikow.
+
+    `zlecenia` — numery zlecen biezacego pomiaru. `lista` (przyrzady protokolu, gdy
+    brak plikow wynikow, i ostrzezenia o brakach) obejmuje wtedy tylko ICH PZ. `mapa`
+    zna takze przyrzady z PZ innych zlecen — plik wynikow takiego przyrzadu (lezal
+    w komorze, a nazwa TXT go pominela) nadal dostaje dane na Stronie 2 — ale przy
+    tym samym numerze wygrywa PZ biezacego zlecenia.
     """
     mapa, lista = {}, []
     if not _PDF_OK:
@@ -1212,13 +1305,15 @@ def wczytaj_pz(folder_pz):
         return mapa, lista
 
     pliki = pliki_pz(folder_pz)
+    pasujace, pozostale = podziel_pz_wg_zlecen(pliki, zlecenia)
+    inne = []
     for path in pliki:
         try:
             przyrzady = parsuj_pdf(path)
         except Exception as e:
             print(f"  [PZ] Blad odczytu '{os.path.basename(path)}': {e}")
             continue
-        lista.extend(przyrzady)
+        (lista if path in pasujace else inne).extend(przyrzady)
 
     # Klucz po nr fabrycznym I nr ewidencyjnym — pliki logerow bywaja nazwane jednym albo
     # drugim (np. Vaisala: plik 'EV363499' = nr ewidencyjny, a nr fabryczny 'D4940027').
@@ -1226,17 +1321,20 @@ def wczytaj_pz(folder_pz):
     # potem pozostale. Ten sam przyrzad bywa w PZ dwa razy — raz jako wzorcowany w komorze
     # (czujnik wewnetrzny, kanal 1), raz w termostacie z czujnikiem zewnetrznym (0572 1001).
     # Bez tego do protokolu trafialy dane czujnika zewnetrznego.
-    for tylko_komora in (True, False):
-        for p in lista:
-            if bool(p.komora) is not tylko_komora:
-                continue
-            for klucz in (normalizuj_serial(p.nr_fabr), normalizuj_serial(p.nr_ewid)):
-                if klucz:
-                    mapa.setdefault(klucz, p)
+    for grupa in (lista, inne):
+        for tylko_komora in (True, False):
+            for p in grupa:
+                if bool(p.komora) is not tylko_komora:
+                    continue
+                for klucz in (normalizuj_serial(p.nr_fabr), normalizuj_serial(p.nr_ewid)):
+                    if klucz:
+                        mapa.setdefault(klucz, p)
 
     n_kom = sum(1 for p in lista if p.komora)
     print(f"  [PZ] Wczytano {len(pliki)} PDF, {len(lista)} przyrzadow "
-          f"({n_kom} z komory klimatycznej, {len(mapa)} kluczy).")
+          f"({n_kom} z komory klimatycznej, {len(mapa)} kluczy)"
+          + (f"; przyrzady {len(inne)} z PZ innych zlecen tylko do dopasowania plikow."
+             if pozostale else "."))
     return mapa, lista
 
 

@@ -159,14 +159,14 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5224 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5231 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
-| `pz_dane.py` | 1629 | 61 | wspolny modul do wczytywania danych przyrzadow z: |
+| `pz_dane.py` | 1727 | 65 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1096 testów | 61 plików `test_*.py` (unittest) |
+| `testy/` | — | 1112 testów | 62 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1096 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1112 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,16 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: tylko PZ zleceń bieżącego pomiaru** (zlecenie 244, CC-04, 08–09.12): folder `PZ` zbierał
+  PDF-y kolejnych zleceń (242, 243, 244, 245, 256), a krok 2 brał punkty i przyrządy ze WSZYSTKICH.
+  Bez plików wyników protokół 244 dostał 47 przyrządów zamiast 2 (nagłówek „242; 243”, bo przyrządy 244
+  były poza wierszami 11–50), punkt 23/30 z PZ 242 wszedł jako zamówiony, a przyrządy 242/243 w pierwszych
+  kolumnach miały wyszarzone 23/10 i 23/80 — zamówione w PZ 244, ale nie dla nich. Teraz numer zlecenia
+  z nazwy TXT (`..._244.txt`, `..._242, 245, 256.txt`) wybiera PZ: punkty, lista przyrządów i ostrzeżenia
+  o brakujących plikach tylko z nich. PZ innych zleceń zostają do dopasowania plików wyników po numerze
+  (przy wspólnym przyrządzie wygrywa PZ bieżącego zlecenia). Numer szukany w nazwie PDF i w linii „Numer(y)
+  zleceń laboratorium”; gdy żaden PZ nie pasuje — wszystkie, jak dawniej. Log: `[PZ] Pomiar zlecenia 244:
+  biore ...; pomijam PZ innych zlecen: ...`.
 - **Krok 2: punkt pomarańczowy — okno wg równości wzorca** (`OBS_ROWNE_OKNO`; zlecenie 244, 07.12,
   23 °C / 7,5 %RH): komora kołysała wilgotnością falą ~25 min (12,4..13,2 %RH), K przez cały punkt
   0,53..0,78 przy progu 0,45 — kryterium nigdzie niespełnione. Dotąd brane było „najmniej złe K”, czyli

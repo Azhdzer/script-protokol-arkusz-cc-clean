@@ -3449,7 +3449,7 @@ def wypelnij_strone2_z_pz(ws2, uzyte, pz_mapa, zest, nr_zlecenia=""):
 # =============================================================================
 
 def _wyszarz_punkty_spoza_zamowienia(ws3, rep_groups, uzyte, obs_type,
-                                     block_start_row, block_size, fill_grey):
+                                     block_start_row, block_size, fill_grey, zlecenia=None):
     """
     Wyszarza odczyty przyrzadu w punktach, ktorych NIE zamowiono wlasnie dla niego.
 
@@ -3463,11 +3463,12 @@ def _wyszarz_punkty_spoza_zamowienia(ws3, rep_groups, uzyte, obs_type,
     informacyjnie — szare tlo mowi jedynie, ze punkt nie wchodzi do jego swiadectwa.
 
     Wymaga: punktu z PZ przypisanego do bloku (3. element rep_groups) oraz mapy
-    przyrzad -> punkty. Gdy ktoregos brak, nic nie zmieniamy.
+    przyrzad -> punkty. Gdy ktoregos brak, nic nie zmieniamy. `zlecenia` — numery
+    zlecen pomiaru: przy tym samym przyrzadzie w kilku PZ wygrywaja punkty biezacego.
     """
     if not uzyte or not rep_groups:
         return
-    mapa_punktow = pz_dane.wczytaj_punkty_przyrzadow(PZ_FOLDER)
+    mapa_punktow = pz_dane.wczytaj_punkty_przyrzadow(PZ_FOLDER, zlecenia)
     if not mapa_punktow:
         return
 
@@ -4319,7 +4320,8 @@ def generuj_protokol(rep_groups, rows, measurement_id, obs_type, sensor_names=No
     # protokol zawiera SUME punktow wszystkich zlecen, a kazdy przyrzad ma swoj zakres
     # (PZ: pozycja przyrzadu -> jego punkty). Takie komorki wyszarzamy.
     _wyszarz_punkty_spoza_zamowienia(ws3, rep_groups, uzyte, obs_type,
-                                     BLOCK_START_ROW, BLOCK_SIZE, FILL_GREY)
+                                     BLOCK_START_ROW, BLOCK_SIZE, FILL_GREY,
+                                     zlecenia=pz_dane.numery_zlecen(measurement_id))
 
     # Tabela przyrzadow (Strona 2) z PZ — dopasowanie po nr fabrycznym do kolumn Strony 3.
     if 'Strona 2' in proto_wb.sheetnames:
@@ -4900,8 +4902,10 @@ def main_z_obserwacji():
         return 1
 
     print("\nWczytywanie danych przyrzadow (PZ + Zestawienie)...")
-    pz_mapa, pz_lista = pz_dane.wczytaj_pz(PZ_FOLDER)
-    punkty_pz = pz_dane.wczytaj_punkty(PZ_FOLDER) if WYBIERAJ_PUNKTY_WG_PZ else []
+    # Tylko PZ zlecen TEGO pomiaru — folder PZ zbiera PDF-y kolejnych zlecen.
+    zlecenia = pz_dane.numery_zlecen(measurement_id)
+    pz_mapa, pz_lista = pz_dane.wczytaj_pz(PZ_FOLDER, zlecenia)
+    punkty_pz = pz_dane.wczytaj_punkty(PZ_FOLDER, zlecenia) if WYBIERAJ_PUNKTY_WG_PZ else []
     zest = pz_dane.wczytaj_zestawienie(ZESTAWIENIE_PLIK)
     przypisane = przypisz_punkty_pz(data, grupy, punkty_pz, idx_t_odcz, idx_rh_odcz)
 
@@ -4986,12 +4990,15 @@ def main():
     # Dane przyrzadow z PZ wczytujemy NA STARCIE (przed analiza), zeby byly gotowe
     # do wypelnienia Strony 2 przy budowie protokolu.
     print("Wczytywanie danych przyrzadow (PZ + Zestawienie)...")
-    pz_mapa, _pz_lista = pz_dane.wczytaj_pz(PZ_FOLDER)
+    # Tylko PZ zlecen TEGO pomiaru (numery z nazwy TXT) — folder PZ zbiera PDF-y
+    # kolejnych zlecen, a pomiar 244 bral punkty i przyrzady takze z 242/243/245/256.
+    zlecenia = pz_dane.numery_zlecen(measurement_id)
+    pz_mapa, _pz_lista = pz_dane.wczytaj_pz(PZ_FOLDER, zlecenia)
     # Punkty ZAMOWIONE w PZ ('Zakres wzorcowania') — decyduja, ktore segmenty obserwacji
     # trafia do protokolu (jeden wsad komory obsluguje czesto kilka zlecen).
-    punkty_pz = pz_dane.wczytaj_punkty(PZ_FOLDER) if WYBIERAJ_PUNKTY_WG_PZ else []
+    punkty_pz = pz_dane.wczytaj_punkty(PZ_FOLDER, zlecenia) if WYBIERAJ_PUNKTY_WG_PZ else []
     zest = pz_dane.wczytaj_zestawienie(ZESTAWIENIE_PLIK)
-    bez_wyniku = logi_bez_wyniku(pz_mapa)
+    bez_wyniku = logi_bez_wyniku(pz_dane.klucze_przyrzadow(_pz_lista))
     if bez_wyniku:
         print(f"  [UWAGA] {len(bez_wyniku)} log(i) przyrzadow z PZ nie ma wyniku w '{WYNIKI_FOLDER}' "
               f"— nie przeszly przez krok 1 (niezaznaczone?) i NIE trafia do protokolu: "
