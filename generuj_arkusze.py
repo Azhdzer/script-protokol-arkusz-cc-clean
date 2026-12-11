@@ -1068,6 +1068,26 @@ def _indeks_wg_temperatury(temperatury, t):
     return len(temperatury)
 
 
+def _nazwy_zakladek_przyrzadu(zakladki, punkty):
+    """
+    Nazwy zakladek KOPII wg punktow zamowionych dla jej przyrzadu (PZ jego zlecenia).
+
+    W jednym wsadzie komory bywaja przyrzady kilku zlecen, a kazde zamawia swoje punkty:
+    nastawa 22,9 / 81,5 to dla zlecenia 244 punkt 23/80, a dla 242 — 23/85. Bloki bez
+    pasujacego punktu zostaja z nazwa z protokolu. Zwraca nowa liste (zmienione bloki
+    jako kopie — wspolne slowniki protokolu zostaja nietkniete).
+    """
+    if not punkty or not zakladki:
+        return zakladki
+    wynik = []
+    for zd, nazwa in zip(zakladki, _dopasuj_nazwy_do_punktow(zakladki, punkty)):
+        if nazwa and nazwa != zd.get("nazwa"):
+            zd = dict(zd, nazwa=nazwa)
+            ZAKLADKI_Z_PZ.add(nazwa)
+        wynik.append(zd)
+    return wynik
+
+
 def _dolacz_punkty_z_pz(zakladki, ef, punkty):
     """
     Dokleja puste zakladki dla punktow z PZ, ktorych przyrzad nie ma w protokole
@@ -1178,11 +1198,15 @@ def _zbuduj_dane_zakladek_per_kopia(dane_zakladek, dane_ef, dane_s2=None):
                 dane_zakladek,
                 dane_ef_kopia_surowe,
             )
-            if ZAKLADKI_WSZYSTKICH_PUNKTOW_PZ and dane_s2 and j < len(dane_s2):
+            punkty = _punkty_pz_przyrzadu(dane_s2[j]) if dane_s2 and j < len(dane_s2) else []
+            dane_zakladek_kopia = _nazwy_zakladek_przyrzadu(dane_zakladek_kopia, punkty)
+            if ZAKLADKI_WSZYSTKICH_PUNKTOW_PZ and punkty:
                 dane_zakladek_kopia, _, _ = _dolacz_punkty_z_pz(
-                    dane_zakladek_kopia, ef_kopia, _punkty_pz_przyrzadu(dane_s2[j]))
+                    dane_zakladek_kopia, ef_kopia, punkty)
         else:
-            dane_zakladek_kopia = list(dane_zakladek)
+            dane_zakladek_kopia = _nazwy_zakladek_przyrzadu(
+                list(dane_zakladek),
+                _punkty_pz_przyrzadu(dane_s2[j]) if dane_s2 and j < len(dane_s2) else [])
         wynik.append(dane_zakladek_kopia)
     return wynik
 
@@ -1759,7 +1783,9 @@ def wczytaj_wszystko_xlwings(sciezka, ark_s2, ark_s3,
             blok_idx += 1
 
         # Nazwy zakladek wg punktow ZAMOWIONYCH w PZ (nastawa komory bywa inna niz nominal).
-        _nazwy_zakladek_z_pz(dane_zakladek)
+        # Tylko PZ zlecen przyrzadow z protokolu (Strona 2 kol. O).
+        _nazwy_zakladek_z_pz(dane_zakladek, pz_dane.numery_zlecen(
+            " ".join(str(r.get("O") or "") for r in dane_s2)))
 
         # --- Strona 3: dane E/F per kopia ---
         n_kopii = len(dane_s2)
@@ -2997,15 +3023,23 @@ def _pz_mapa_arkusze():
 _PZ_PUNKTY_CACHE = None
 
 
-def _pz_punkty_arkusze():
+def _pz_punkty_arkusze(zlecenia=None):
     """
     Leniwie wczytuje punkty ZAMOWIONE w PZ (wartosci nominalne, np. (25, 30));
     cache na czas dzialania. Sluza do nazywania zakladek arkusza obliczeniowego.
+
+    `zlecenia` — numery zlecen protokolu (Strona 2 kol. O): tylko ich PZ, jak w kroku 2.
+    Folder PZ zbiera PDF-y wielu zlecen; protokol 247 (SV-1962 ze zlecenia 242, nastawa
+    22,9 / 81,5) dostal zakladke '23, 80' z PZ 244 zamiast '23, 85' z PZ 242. Gdy zaden
+    PZ nie pasuje — wszystkie, jak dawniej.
     """
     global _PZ_PUNKTY_CACHE
-    if _PZ_PUNKTY_CACHE is None:
-        _PZ_PUNKTY_CACHE = pz_dane.wczytaj_punkty(PZ_FOLDER_ARK)
-    return _PZ_PUNKTY_CACHE
+    if not isinstance(_PZ_PUNKTY_CACHE, dict):
+        _PZ_PUNKTY_CACHE = {}
+    klucz = frozenset(zlecenia or ())
+    if klucz not in _PZ_PUNKTY_CACHE:
+        _PZ_PUNKTY_CACHE[klucz] = pz_dane.wczytaj_punkty(PZ_FOLDER_ARK, set(klucz) or None)
+    return _PZ_PUNKTY_CACHE[klucz]
 
 
 # Tolerancje dopasowania nastawy komory do punktu NOMINALNEGO z PZ
@@ -3019,27 +3053,18 @@ TOL_NAZWA_RH = 4.0    # [%RH]
 ZAKLADKI_Z_PZ = set()
 
 
-def _nazwy_zakladek_z_pz(dane_zakladek):
+def _dopasuj_nazwy_do_punktow(dane_zakladek, punkty):
     """
-    Podmienia nazwy zakladek na wartosci NOMINALNE z PZ ('25, 30' zamiast '25, 28').
-
-    Nastawa komory bywa inna niz punkt zamowiony (25/28 zamiast 25/30, 24,9/48,5 zamiast
-    25/50), a w dokumentach obowiazuje punkt z zamowienia.
+    Nazwa NOMINALNA z PZ dla kazdego bloku ('25, 30' dla nastawy 25 / 28) albo None.
 
     Dopasowanie jest PER BLOK — do kazdego bloku szukamy NAJBLIZSZEGO jeszcze nieuzytego
-    punktu z PZ. Liczby nie musza sie zgadzac: PZ obejmuje czesto wiecej punktow, niz
-    odbyto w danym wsadzie komory (np. 13 zamowionych, 4 wykonane), a przyrzady z jednego
-    PZ bywaja wzorcowane w kilku wsadach. Blok bez pasujacego punktu zachowuje nazwe
-    z nastawy komory.
+    punktu z PZ (w tolerancji TOL_NAZWA_T / TOL_NAZWA_RH).
     """
-    punkty = _pz_punkty_arkusze()
-    if not punkty or not dane_zakladek:
-        return
-
-    uzyte, zmienione = set(), 0
+    nazwy, uzyte = [], set()
     for zd in dane_zakladek:
+        nazwy.append(None)
         t_n, rh_n = zd.get("nast_t"), zd.get("nast_rh")
-        if t_n is None:
+        if t_n is None or zd.get("bez_pomiarow"):
             continue
         najlepszy, najlepszy_dyst = None, None
         for idx, (t_pz, rh_pz) in enumerate(punkty):
@@ -3064,9 +3089,33 @@ def _nazwy_zakladek_z_pz(dane_zakladek):
         t_pz, rh_pz = punkty[najlepszy]
         czesc_t  = _cell_to_sheet_name_part(t_pz)
         czesc_rh = _cell_to_sheet_name_part(rh_pz) if rh_pz is not None else "-"
-        zd["nazwa"] = f"{czesc_t}, {czesc_rh}"
-        ZAKLADKI_Z_PZ.add(zd["nazwa"])
-        zmienione += 1
+        nazwy[-1] = f"{czesc_t}, {czesc_rh}"
+    return nazwy
+
+
+def _nazwy_zakladek_z_pz(dane_zakladek, zlecenia=None):
+    """
+    Podmienia nazwy zakladek na wartosci NOMINALNE z PZ ('25, 30' zamiast '25, 28').
+
+    Nastawa komory bywa inna niz punkt zamowiony (25/28 zamiast 25/30, 24,9/48,5 zamiast
+    25/50), a w dokumentach obowiazuje punkt z zamowienia.
+
+    Liczby nie musza sie zgadzac: PZ obejmuje czesto wiecej punktow, niz odbyto w danym
+    wsadzie komory (np. 13 zamowionych, 4 wykonane), a przyrzady z jednego PZ bywaja
+    wzorcowane w kilku wsadach. Blok bez pasujacego punktu zachowuje nazwe z nastawy
+    komory. `zlecenia` — patrz _pz_punkty_arkusze; kazda kopia dostaje potem nazwy wg
+    punktow swojego przyrzadu (_nazwy_zakladek_przyrzadu).
+    """
+    punkty = _pz_punkty_arkusze(zlecenia)
+    if not punkty or not dane_zakladek:
+        return
+
+    zmienione = 0
+    for zd, nazwa in zip(dane_zakladek, _dopasuj_nazwy_do_punktow(dane_zakladek, punkty)):
+        if nazwa:
+            zd["nazwa"] = nazwa
+            ZAKLADKI_Z_PZ.add(nazwa)
+            zmienione += 1
 
     if zmienione:
         print(f"  Nazwy zakladek wg punktow z PZ ({zmienione}/{len(dane_zakladek)}): "
@@ -5065,14 +5114,22 @@ def utworz_kopie(folder, szablon_plik, dane, dane_zakladek, dane_ef, ark_wyniki,
                     print(f"    Aktywne bloki Strona 3 (wiersze): {zakresy}")
                 else:
                     print("    [UWAGA] Brak aktywnych blokow Strona 3 dla tej kopii — zostanie tylko arkusz Wyniki.")
+                _punkty_przyrzadu = _punkty_pz_przyrzadu(rekord)
+                _przed = [zd["nazwa"] for zd in dane_zakladek_kopia]
+                dane_zakladek_kopia = _nazwy_zakladek_przyrzadu(dane_zakladek_kopia, _punkty_przyrzadu)
+                _zmiany = [f"'{a}' -> '{zd['nazwa']}'" for a, zd in zip(_przed, dane_zakladek_kopia)
+                           if a != zd["nazwa"]]
+                if _zmiany:
+                    print("    Nazwy zakladek wg PZ tego przyrzadu: " + ", ".join(_zmiany))
                 if ZAKLADKI_WSZYSTKICH_PUNKTOW_PZ:
                     dane_zakladek_kopia, dane_ef_kopia, _dodane = _dolacz_punkty_z_pz(
-                        dane_zakladek_kopia, dane_ef_kopia, _punkty_pz_przyrzadu(rekord))
+                        dane_zakladek_kopia, dane_ef_kopia, _punkty_przyrzadu)
                     if _dodane:
                         _warn(f"Punkty z PZ bez pomiarow tego przyrzadu — puste zakladki do "
                               f"uzupelnienia: {', '.join(_dodane)}", indent="    ")
             else:
-                dane_zakladek_kopia = list(dane_zakladek)
+                dane_zakladek_kopia = _nazwy_zakladek_przyrzadu(
+                    list(dane_zakladek), _punkty_pz_przyrzadu(rekord))
                 dane_ef_kopia = list(dane_ef_kopia_surowe)
 
             dane_zakladek_per_kopia.append(dane_zakladek_kopia)
