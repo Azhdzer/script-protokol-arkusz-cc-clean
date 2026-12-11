@@ -2215,6 +2215,76 @@ def _ewid_do_nazwy(rekord):
     return ewid
 
 
+# Lista rozwijana F6:F8 arkusza obliczeniowego (szablon, AK199:AK207) — rodzaj numeru
+# przyrzadu. Etykieta numeru ewidencyjnego z PZ -> pozycja tej listy; pierwsza pasujaca.
+# 'identification number' (PZ po angielsku) to nr ewidencyjny — tak tlumaczy go swiadectwo.
+ETYKIETA_NR_EWID = "nr ewid.:"
+_ETYKIETY_LISTY_NUMERU = (
+    (re.compile(r'ewid|identification', re.I), "nr ewid.:"),
+    (re.compile(r'wew', re.I), "nr wewn.:"),
+    (re.compile(r'inw', re.I), "nr inwent.:"),
+    (re.compile(r'ident', re.I), "nr ident.:"),
+    (re.compile(r'porz', re.I), "nr porządkowy:"),
+    (re.compile(r'nadan', re.I), "nr nadany:"),
+    (re.compile(r'^\s*kod', re.I), "kod:"),
+)
+
+
+def etykieta_numeru_arkusza(etykieta_pz):
+    """
+    Pozycja listy F6:F8 dla etykiety numeru z PZ: 'nr wew.' -> 'nr wewn.:',
+    'nr inw.' -> 'nr inwent.:'. Numer bez etykiety (w nawiasie za nr fabrycznym) i skroty
+    wlasne zleceniodawcy ('nr CLDK') -> 'nr ewid.:', jak na swiadectwie.
+    """
+    for wzor, pozycja in _ETYKIETY_LISTY_NUMERU:
+        if wzor.search(str(etykieta_pz or "")):
+            return pozycja
+    return ETYKIETA_NR_EWID
+
+
+def _pz_przyrzad_rekordu(rekord):
+    """Przyrzad z PZ dla rekordu Strony 2: po nr fabrycznym (kol. E), potem ewidencyjnym (F)."""
+    try:
+        mapa = _pz_mapa_arkusze()
+    except Exception:
+        return None
+    for kol in ("E", "F"):
+        klucz = pz_dane.normalizuj_serial(_cell_to_str(rekord.get(kol)))
+        if klucz and klucz != "-" and klucz in mapa:
+            return mapa[klucz]
+    return None
+
+
+def komorki_numeru_ewid(rekord):
+    """
+    Drugi numer przyrzadu w naglowku arkusza obliczeniowego -> {komorka: wartosc}.
+
+    Wiersz 6 ma nr fabryczny (F6 'nr fabr.:', G6). Nr ewidencyjny (Strona 2 kol. F, a gdy
+    pusta — z PZ) idzie wiersz nizej: F7 = etykieta z listy wg PZ ('nr ewid.:', 'nr wewn.:'
+    ...), G7 = numer, C7 = '=C6' (rodzaj jak w wierszu 6 — wybrany pozniej w C6 przenosi sie
+    sam, a formula E7 przestaje pokazywac '-'). Zlecenie 267: Testo 174T, nr fabr.: 86182455,
+    nr ewid.: LA/P-A-1337-WS — wpisywane recznie.
+
+    Przyrzad bez nr fabrycznego ma juz nr ewidencyjny w G6 (patrz _numer_do_nazwy) — wtedy
+    zmienia sie tylko etykieta F6. {} gdy nr ewidencyjnego brak albo jest taki sam jak fabr.
+    """
+    fabr = _cell_to_str(rekord.get("E")).strip()
+    ewid = _cell_to_str(rekord.get("F")).strip()
+    przyrzad = _pz_przyrzad_rekordu(rekord)
+    if not ewid or ewid == "-":
+        ewid = str((przyrzad.nr_ewid if przyrzad else "") or "").strip()
+    if not ewid or ewid == "-":
+        return {}
+    etykieta = etykieta_numeru_arkusza(
+        getattr(przyrzad, "ewid_etykieta", "") if przyrzad and przyrzad.nr_ewid else "")
+    if not fabr or fabr == "-":
+        return {"F6": etykieta}
+    if pz_dane.normalizuj_serial(ewid) == pz_dane.normalizuj_serial(fabr):
+        return {}
+    # Apostrof: numer zostaje tekstem ('001', '12-05' nie zamienia sie w liczbe/date).
+    return {"C7": "=C6", "F7": etykieta, "G7": "'" + ewid}
+
+
 def nazwa_kopii(szablon_nazwa, rekord, nr_przyrzadu=None):
     """Nazwa kopii przyrzadu: zlecenie, pozycja, nr fabryczny i (gdy jest) nr ewidencyjny."""
     return generuj_nazwe_pliku(szablon_nazwa, rekord["O"], _numer_do_nazwy(rekord),
@@ -4319,6 +4389,10 @@ def _dostosuj_xlwings(app, sciezka_pliku, dane_zakladek, dane_ef_kopia, rekord, 
             working_final = [s.name for s in wb.sheets if s.name not in wykluczone]
 
         prefiks, rok, nr_fab, _ = _parsuj_nazwe_pliku(nowa_nazwa)
+        _nr_ewid_komorki = komorki_numeru_ewid(rekord)
+        if _nr_ewid_komorki:
+            _log_etap("numer ewidencyjny: " + ", ".join(
+                f"{k}={str(v).lstrip(chr(39))!r}" for k, v in _nr_ewid_komorki.items()), _t0)
         # SAMA data, bez godziny — wartosc trafia do komorek dat przy podpisach
         # (B228/H228 oraz C28/C32 w 'Wyniki'). datetime.now() zapisywalby tam czas,
         # ktory byl widoczny na pasku formuly ('06.08.2026 10:14:42').
@@ -4438,6 +4512,8 @@ def _dostosuj_xlwings(app, sciezka_pliku, dane_zakladek, dane_ef_kopia, rekord, 
             # --- Etap 5: naglowki i stopki ---
             ws.range("E4").value = f"{prefiks}/LA/TH/{rok}"
             ws.range("G6").value = nr_fab
+            for _kom, _v in _nr_ewid_komorki.items():
+                ws.range(_kom).value = _v
             k4 = zd.get("K4_val")
             if k4 is not None:
                 ws.range("K4").value = k4

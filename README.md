@@ -158,15 +158,15 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widgets.py` | 1391 | 79 | elementy interfejsu panelu (app_gui.py). |
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
-| `generuj_arkusze.py` | 5371 | 165 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
+| `generuj_arkusze.py` | 5447 | 168 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
 | `generuj_obserwacje.py` | 5231 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
-| `pz_dane.py` | 1727 | 65 | wspolny modul do wczytywania danych przyrzadow z: |
+| `pz_dane.py` | 1748 | 66 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1112 testów | 62 plików `test_*.py` (unittest) |
+| `testy/` | — | 1129 testów | 63 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1112 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1129 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,14 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 3: nr ewidencyjny w nagłówku arkusza obliczeniowego** (zlecenie 267, Testo 174T): wiersz 6 ma
+  „nr fabr.:” i G6, a drugi numer przyrządu wpisywany był ręcznie. Teraz krok 3 wpisuje go wiersz niżej:
+  G7 = numer ze Strony 2 (kol. F), a gdy pusta — z PZ; F7 = pozycja listy rozwijanej szablonu wg tego, jak
+  numer nazywa PZ: „nr ewid.:” → `nr ewid.:`, „nr wew.:” → `nr wewn.:`, „nr inw.:” → `nr inwent.:`,
+  „nr ident.”, „nr porządkowy”, „nr nadany”, „kod” — odpowiednio; numer w nawiasie i skróty własne
+  zleceniodawcy („nr CLDK:”) → `nr ewid.:`, jak na świadectwie. C7 = `=C6`: rodzaj wybrany w C6
+  przenosi się do wiersza 7. Przyrząd bez nr fabrycznego (nr ewidencyjny już w G6) — zmienia się tylko
+  etykieta F6. Numer zapisywany jako tekst (`LA/P-A-1337-WS` z ukośnikami, nie `_` z nazwy pliku).
 - **Krok 2: tylko PZ zleceń bieżącego pomiaru** (zlecenie 244, CC-04, 08–09.12): folder `PZ` zbierał
   PDF-y kolejnych zleceń (242, 243, 244, 245, 256), a krok 2 brał punkty i przyrządy ze WSZYSTKICH.
   Bez plików wyników protokół 244 dostał 47 przyrządów zamiast 2 (nagłówek „242; 243”, bo przyrządy 244

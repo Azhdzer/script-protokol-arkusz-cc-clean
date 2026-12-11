@@ -41,18 +41,22 @@ except ImportError:
 
 class PZPrzyrzad:
     """Jeden przyrzad z PZ (po rozwinieciu 'N szt.' — dokladnie jeden nr fabryczny)."""
-    __slots__ = ("nr_zlecenia", "wytworca", "typ", "nr_fabr", "nr_ewid",
+    __slots__ = ("nr_zlecenia", "wytworca", "typ", "nr_fabr", "nr_ewid", "ewid_etykieta",
                  "czuj_wytworca", "czuj_typ", "czuj_nr_fabr", "uzytkownik",
                  "zleceniodawca", "pozycja", "komora", "uwagi", "rok_produkcji")
 
     def __init__(self, nr_zlecenia="", wytworca="", typ="", nr_fabr="", nr_ewid="",
                  czuj_wytworca="", czuj_typ="", czuj_nr_fabr="", uzytkownik="",
-                 zleceniodawca="", pozycja=None, komora=False, uwagi="", rok_produkcji=""):
+                 zleceniodawca="", pozycja=None, komora=False, uwagi="", rok_produkcji="",
+                 ewid_etykieta=""):
         self.nr_zlecenia = nr_zlecenia
         self.wytworca = wytworca
         self.typ = typ
         self.nr_fabr = nr_fabr
         self.nr_ewid = nr_ewid
+        # Etykieta nr_ewid tak, jak stoi w PZ: 'nr ewid.', 'nr wew.', 'nr inw.', 'nr CLDK',
+        # 'identification number'; '' gdy numer byl w nawiasie za nr fabrycznym.
+        self.ewid_etykieta = ewid_etykieta
         self.czuj_wytworca = czuj_wytworca
         self.czuj_typ = czuj_typ
         self.czuj_nr_fabr = czuj_nr_fabr
@@ -291,6 +295,18 @@ def _numer_ewidencyjny(part):
     return _oczysc(_RE_KONIEC_EWID.split(m.group(1))[0]) if m else ""
 
 
+def _etykieta_ewidencyjnego(part):
+    """
+    Etykieta, pod ktora PZ podaje numer ewidencyjny: 'nr ewid.:' -> 'nr ewid.',
+    'nr wew.:' -> 'nr wew.', 'nr CLDK:' -> 'nr CLDK'. Krok 3 wybiera po niej pozycje
+    listy rozwijanej F6:F8 arkusza obliczeniowego. '' gdy numeru z etykieta nie ma.
+    """
+    m = _RE_WEWN.search(part) or _RE_WEWN_OGOLNY.search(part)
+    if not m:
+        return ""
+    return re.sub(r'\s+', ' ', part[m.start():m.start(1)]).strip().rstrip(':').strip()
+
+
 # Dopisek za producentem, oddzielony myslnikiem ze spacjami:
 #   'wytworca: Testo – wzorcowanie czujnika wewnetrznego.'
 # Producent to 'Testo', a reszta mowi, KTORY czujnik wzorcujemy — w protokole
@@ -376,6 +392,7 @@ def _parsuj_bullet(fragment, typ, wytworca, nr_zlecenia, serial_z_naglowka=False
         if m:
             serials = [m.group(1)]
     nr_ewid = _numer_ewidencyjny(obiekt)
+    etykieta = _etykieta_ewidencyjnego(obiekt) if nr_ewid else ""
     # Bez etykiety 'nr ewid.' — nr ewidencyjne w nawiasach za numerami fabrycznymi.
     z_nawiasow = _ewidencyjne_z_nawiasow(obiekt) if not nr_ewid else []
     if len(z_nawiasow) != len(serials):
@@ -388,6 +405,7 @@ def _parsuj_bullet(fragment, typ, wytworca, nr_zlecenia, serial_z_naglowka=False
     return [PZPrzyrzad(
         nr_zlecenia=nr_zlecenia, wytworca=wytworca, typ=typ,
         nr_fabr=_oczysc(s), nr_ewid=(z_nawiasow[i] if z_nawiasow else "") or nr_ewid,
+        ewid_etykieta=etykieta,
         czuj_wytworca=czuj_wytworca, czuj_typ=czuj_typ, czuj_nr_fabr=czuj_serial,
     ) for i, s in enumerate(serials or [""])]
 
@@ -439,6 +457,7 @@ def _parsuj_wskaznik_po_obiekcie(wpis, nr_zlecenia, typ_dom="", wytworca_dom="",
 
     serials = _wytnij_serial_liste(czesc_obiekt)
     nr_ewid = _numer_ewidencyjny(czesc_obiekt)
+    etykieta = _etykieta_ewidencyjnego(czesc_obiekt) if nr_ewid else ""
 
     czuj_typ, czuj_wytworca = _parsuj_pole(czesc_czuj)
     czuj_serials = _wytnij_serial_liste(czesc_czuj)
@@ -461,7 +480,7 @@ def _parsuj_wskaznik_po_obiekcie(wpis, nr_zlecenia, typ_dom="", wytworca_dom="",
 
     return [PZPrzyrzad(
         nr_zlecenia=nr_zlecenia, wytworca=wytworca, typ=typ,
-        nr_fabr=_oczysc(s), nr_ewid=nr_ewid,
+        nr_fabr=_oczysc(s), nr_ewid=nr_ewid, ewid_etykieta=etykieta,
         czuj_wytworca=czuj_wytworca, czuj_typ=czuj_typ, czuj_nr_fabr=czuj_serial,
     ) for s in (serials or [""])]
 
@@ -551,6 +570,7 @@ def _parsuj_wpis(wpis, nr_zlecenia):
     czujnik = czesci[1] if len(czesci) > 1 else ""
 
     nr_ewid = _numer_ewidencyjny(obiekt)
+    etykieta = _etykieta_ewidencyjnego(obiekt) if nr_ewid else ""
     serials = _wytnij_serial_liste(obiekt)
     # Bez etykiety 'nr ewid.' — nr ewidencyjne w nawiasach za numerami fabrycznymi.
     z_nawiasow = _ewidencyjne_z_nawiasow(obiekt) if not nr_ewid else []
@@ -569,6 +589,7 @@ def _parsuj_wpis(wpis, nr_zlecenia):
     return [PZPrzyrzad(
         nr_zlecenia=nr_zlecenia, wytworca=wytworca, typ=typ,
         nr_fabr=_oczysc(s), nr_ewid=(z_nawiasow[i] if z_nawiasow else "") or nr_ewid,
+        ewid_etykieta=etykieta,
         czuj_wytworca=czuj_wytworca, czuj_typ=czuj_typ, czuj_nr_fabr=czuj_serial,
     ) for i, s in enumerate(serials or [""])]
 

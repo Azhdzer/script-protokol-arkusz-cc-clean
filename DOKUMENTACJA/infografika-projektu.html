@@ -53,7 +53,7 @@
 <section id="przeglad">
 <h2>Przegląd</h2>
 <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 609</b><span>linii kodu</span></div><div class="stat"><b>764</b><span>funkcji</span></div><div class="stat"><b>111</b><span>ustawień w panelu</span></div><div class="stat"><b>1112</b><span>testów (62 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 09.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 706</b><span>linii kodu</span></div><div class="stat"><b>768</b><span>funkcji</span></div><div class="stat"><b>111</b><span>ustawień w panelu</span></div><div class="stat"><b>1129</b><span>testów (63 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 11.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
 <p>Python 3 + PySide6 (panel), openpyxl (zapis bez Excela), xlwings / pywin32 (Excel COM — przeliczanie formuł, linki,
 wstawianie wierszy), python-docx (świadectwa), pandas (parsery logów), pypdf (PZ). Jeden plik <code>ProtokolCC.exe</code> (PyInstaller).</p>
@@ -280,13 +280,13 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td><code>cc_widgets.py</code></td><td class='r'>1391</td><td class='r'>79</td><td>elementy interfejsu panelu (app_gui.py).</td></tr>
 <tr><td><code>cc_widok.py</code></td><td class='r'>145</td><td class='r'>4</td><td>jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx.</td></tr>
 <tr><td><code>cc_wykresy.py</code></td><td class='r'>305</td><td class='r'>16</td><td>mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2).</td></tr>
-<tr><td><code>generuj_arkusze.py</code></td><td class='r'>5371</td><td class='r'>165</td><td>Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu.</td></tr>
+<tr><td><code>generuj_arkusze.py</code></td><td class='r'>5447</td><td class='r'>168</td><td>Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu.</td></tr>
 <tr><td><code>generuj_obserwacje.py</code></td><td class='r'>5231</td><td class='r'>160</td><td>Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi.</td></tr>
 <tr><td><code>generuj_porownanie.py</code></td><td class='r'>557</td><td class='r'>19</td><td>KROK 6: arkusze obliczeniowe porownawcze.</td></tr>
 <tr><td><code>generuj_swiadectwa.py</code></td><td class='r'>449</td><td class='r'>20</td><td>krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych.</td></tr>
 <tr><td><code>porownaj_wyniki.py</code></td><td class='r'>899</td><td class='r'>47</td><td>KROK 6b: porownanie wynikow arkuszy obliczeniowych.</td></tr>
 <tr><td><code>protokol_z_obserwacji.py</code></td><td class='r'>25</td><td class='r'>1</td><td>KROK 2b: protokol z poprawionej obserwacji.</td></tr>
-<tr><td><code>pz_dane.py</code></td><td class='r'>1727</td><td class='r'>65</td><td>wspolny modul do wczytywania danych przyrzadow z:</td></tr>
+<tr><td><code>pz_dane.py</code></td><td class='r'>1748</td><td class='r'>66</td><td>wspolny modul do wczytywania danych przyrzadow z:</td></tr>
 <tr><td><code>wypelnij_warunki.py</code></td><td class='r'>177</td><td class='r'>4</td><td>krok 4: warunki srodowiskowe w protokole.</td></tr>
 </tbody></table>
 <!-- /AUTO:moduly -->
@@ -609,7 +609,7 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>230</td><td><code>hm</code></td><td></td></tr>
 <tr><td class='r muted'>268</td><td><code>dodaj_wykresy</code></td><td>Wykres na prawo od kazdego punktu + zakladka z kompletem wykresow.</td></tr>
 </tbody></table></details>
-<details><summary><code>generuj_arkusze.py</code> — 165 funkcji, 5371 linii <span class='muted'>· Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu.</span></summary>
+<details><summary><code>generuj_arkusze.py</code> — 168 funkcji, 5447 linii <span class='muted'>· Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu.</span></summary>
 <table class="fn"><tbody>
 <tr><td class='r muted'>48</td><td><code>_warn</code></td><td>Ostrzezenie — wyroznia sie w logu, ale wykonanie trwa dalej.</td></tr>
 <tr><td class='r muted'>52</td><td><code>_err</code></td><td>Blad krytyczny — akcja nie wykonala sie.</td></tr>
@@ -683,99 +683,102 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>2169</td><td><code>_liczba_lub_none</code></td><td>Liczba z komorki (0.1 / &#x27;0,1&#x27;); tekst (&#x27;-&#x27;, pusto) -&gt; None.</td></tr>
 <tr><td class='r muted'>2181</td><td><code>_numer_do_nazwy</code></td><td>Numer przyrzadu uzywany w NAZWIE kopii: nr fabryczny (Strona 2 kol. E), a gdy go brak</td></tr>
 <tr><td class='r muted'>2197</td><td><code>_ewid_do_nazwy</code></td><td>Nr ewidencyjny dopisywany na KONCU nazwy kopii (&#x27;... - 1 - 84186135 - 2122-DW-T.xlsx&#x27;):</td></tr>
-<tr><td class='r muted'>2218</td><td><code>nazwa_kopii</code></td><td>Nazwa kopii przyrzadu: zlecenie, pozycja, nr fabryczny i (gdy jest) nr ewidencyjny.</td></tr>
-<tr><td class='r muted'>2224</td><td><code>generuj_nazwe_pliku</code></td><td>Zastępuje w nazwie pliku szablonu:</td></tr>
-<tr><td class='r muted'>2248</td><td><code>_bezpieczna_nazwa_pliku</code></td><td>Zastępuje znaki niedozwolone w nazwach plików Windows znakiem &#x27;_&#x27;.</td></tr>
-<tr><td class='r muted'>2255</td><td><code>_parsuj_nazwe_pliku</code></td><td>Parsuje nazwe pliku kopii i zwraca (prefiks, rok, numer_fabryczny, typ).</td></tr>
-<tr><td class='r muted'>2288</td><td><code>_formatuj_date</code></td><td>Formatuje datetime/date jako &#x27;DD miesiaca YYYY r.&#x27; (np. &#x27;04 maja 2026 r.&#x27;)</td></tr>
-<tr><td class='r muted'>2295</td><td><code>_parsuj_date_dowolna</code></td><td>Zwraca datetime.date z datetime/date albo ze STRINGA (np. &#x27;02.07.2026&#x27;).</td></tr>
-<tr><td class='r muted'>2317</td><td><code>_formatuj_daty_wzorcowania</code></td><td>Formatuje liste dat jako polska date wzorcowania.</td></tr>
-<tr><td class='r muted'>2387</td><td><code>_bez_nr_ewid</code></td><td>Pusty nr ewidencyjny — &#x27;-&#x27; to szara kreska pustego pola Strony 2.</td></tr>
-<tr><td class='r muted'>2392</td><td><code>_zastap_tekst_w_dok</code></td><td>Zamienia placeholder we wszystkich paragrafach, tabelach i naglowkach/stopkach</td></tr>
-<tr><td class='r muted'>2400</td><td><code>_zastap_w_para</code></td><td></td></tr>
-<tr><td class='r muted'>2432</td><td><code>_zastap_w_kontenerze</code></td><td></td></tr>
-<tr><td class='r muted'>2453</td><td><code>_zastap_tekst_w_tabeli</code></td><td>Jak &#x27;_zastap_tekst_w_dok&#x27;, ale ograniczone do jednej, konkretnej tabeli.</td></tr>
-<tr><td class='r muted'>2481</td><td><code>_zastap_tekst_w_tabeli_z_sup_po</code></td><td>Like _zastap_tekst_w_tabeli but appends sup_text as superscript run after replaced value.</td></tr>
-<tr><td class='r muted'>2485</td><td><code>_dodaj_run_sup</code></td><td></td></tr>
-<tr><td class='r muted'>2524</td><td><code>_zastap_histereza_w_dok</code></td><td>Replaces [histereza] with superscript &#x27;1)&#x27; + note text about hysteresis measurement.</td></tr>
-<tr><td class='r muted'>2562</td><td><code>_podmien_w_para</code></td><td></td></tr>
-<tr><td class='r muted'>2607</td><td><code>_zastap_w_kontenerze</code></td><td></td></tr>
-<tr><td class='r muted'>2630</td><td><code>_znajdz_tabele_kalibracji</code></td><td>Zwraca liste tabel kalibracyjnych znalezionych w dokumencie (po obecnosci</td></tr>
-<tr><td class='r muted'>2653</td><td><code>_punkty_z_rh</code></td><td>Tylko punkty odczytane z wilgotnoscia (osiem pol, w tym &#x27;wartosc_odn_RH&#x27;).</td></tr>
-<tr><td class='r muted'>2658</td><td><code>_punkty_temp_only_zdeduplikowane</code></td><td>Wszystkie punkty zredukowane do jednego reprezentanta per zaokraglona</td></tr>
-<tr><td class='r muted'>2680</td><td><code>_uzupelnij_tabele_kalibracji</code></td><td>Wyszukuje tabele kalibracyjna/e w dokumencie (po &#x27;[wartość_odn_1]&#x27;) i wypelnia</td></tr>
-<tr><td class='r muted'>2712</td><td><code>_wypelnij_jedna_tabele_kalibracji</code></td><td>Dopasowuje liczbe wierszy placeholderow danej tabeli do liczby punktow</td></tr>
-<tr><td class='r muted'>2740</td><td><code>_klucz_sortowania</code></td><td></td></tr>
-<tr><td class='r muted'>2775</td><td><code>_pobierz_dolne_obramowanie</code></td><td>Zwraca per-komorkowa kopie elementu &lt;w:bottom&gt; z tcBorders danego wiersza</td></tr>
-<tr><td class='r muted'>2791</td><td><code>_ustaw_dolne_obramowanie</code></td><td></td></tr>
-<tr><td class='r muted'>2808</td><td><code>_wyczysc_dolne_obramowanie</code></td><td></td></tr>
-<tr><td class='r muted'>2860</td><td><code>_fmt</code></td><td></td></tr>
-<tr><td class='r muted'>2910</td><td><code>generuj_nazwe_word</code></td><td>Generuje nazwe pliku Word: &#x27;{nr_sw}_{prefiks}_LA_TH_{rok}.docx&#x27;</td></tr>
-<tr><td class='r muted'>2919</td><td><code>_pz_mapa_arkusze</code></td><td>Leniwie wczytuje mape PZ (po nr fabrycznym); cache na czas dzialania.</td></tr>
-<tr><td class='r muted'>2930</td><td><code>_pz_punkty_arkusze</code></td><td>Leniwie wczytuje punkty ZAMOWIONE w PZ (wartosci nominalne, np. (25, 30));</td></tr>
-<tr><td class='r muted'>2952</td><td><code>_nazwy_zakladek_z_pz</code></td><td>Podmienia nazwy zakladek na wartosci NOMINALNE z PZ (&#x27;25, 30&#x27; zamiast &#x27;25, 28&#x27;).</td></tr>
-<tr><td class='r muted'>3009</td><td><code>_wariant_uzytkownik</code></td><td>&#x27;... tylko temp.docx&#x27; -&gt; &#x27;... tylko temp (uzytkownik).docx&#x27; (wariant z UZYTKOWNIKIEM).</td></tr>
-<tr><td class='r muted'>3015</td><td><code>_klucz_naturalny</code></td><td>&#x27;U90337-9&#x27; &lt; &#x27;U90337-18&#x27; &lt; &#x27;U90337-100&#x27; — liczby porownywane jako liczby.</td></tr>
-<tr><td class='r muted'>3021</td><td><code>numery_swiadectw</code></td><td>Numer swiadectwa dla kazdej kopii (w kolejnosci kopii).</td></tr>
-<tr><td class='r muted'>3040</td><td><code>_nr_ewid_kopii</code></td><td>Nr ewidencyjny kopii: Strona 2 kol. F, a gdy pusta — z PZ (po nr fabrycznym).</td></tr>
-<tr><td class='r muted'>3049</td><td><code>utworz_kopie_word</code></td><td>Dla kazdej kopii Excel tworzy kopie dokumentu Word i wypelnia placeholdery:</td></tr>
-<tr><td class='r muted'>3237</td><td><code>_dopasuj_liczbe_zakładek</code></td><td>Usuwa nadmiarowe zakładki robocze (od końca) lub dodaje kopie</td></tr>
-<tr><td class='r muted'>3262</td><td><code>dostosuj_zakladki_i_wypelnij</code></td><td>Otwiera skopiowany plik xlsx i:</td></tr>
-<tr><td class='r muted'>3375</td><td><code>_uklad_wynikow</code></td><td>Tabele arkusza &#x27;Wyniki&#x27;: lista {&#x27;nazwa&#x27;, &#x27;kolumny&#x27;, &#x27;komorki&#x27;, &#x27;rodzaj&#x27;}</td></tr>
-<tr><td class='r muted'>3384</td><td><code>f</code></td><td></td></tr>
-<tr><td class='r muted'>3415</td><td><code>tabele_przetwornika</code></td><td>Tabele &#x27;Wynikow&#x27; dla przetwornika: t + RH -&gt; {&#x27;th&#x27;,&#x27;t&#x27;}; RH -&gt; {&#x27;th&#x27;} (z &#x27;-&#x27;</td></tr>
-<tr><td class='r muted'>3427</td><td><code>_kreski_temperatury</code></td><td>Przetwornik tylko RH w tabeli 253: Itm, tm, Δt -&gt; &#x27;-&#x27;; Ut (mA i °C) -&gt; jedna</td></tr>
-<tr><td class='r muted'>3449</td><td><code>klucz_histerezy</code></td><td>Komorka zakladki dla histerezy: RHm (I253 / G267), przetwornik t — tm (F260).</td></tr>
-<tr><td class='r muted'>3459</td><td><code>_czytaj_wiersz_formul</code></td><td></td></tr>
-<tr><td class='r muted'>3463</td><td><code>_zapisz_wiersz_formul</code></td><td></td></tr>
-<tr><td class='r muted'>3471</td><td><code>_usun_tabele</code></td><td>Tabela &#x27;Wynikow&#x27; niepotrzebna dla tego przyrzadu — usuwana razem z ramkami.</td></tr>
-<tr><td class='r muted'>3481</td><td><code>_wyczysc_wiersz</code></td><td></td></tr>
-<tr><td class='r muted'>3489</td><td><code>_arkusz_z_formuly</code></td><td></td></tr>
-<tr><td class='r muted'>3498</td><td><code>_podmien_arkusz_w_formule</code></td><td></td></tr>
-<tr><td class='r muted'>3505</td><td><code>_brak_wartosci</code></td><td>True gdy wartość jest pusta (None lub pusty string).</td></tr>
-<tr><td class='r muted'>3513</td><td><code>_to_jest_powtorka_kolizji</code></td><td>True, gdy nazwa zakladki ma sufiks &#x27; (N)&#x27; dodany przez _unikalne_nazwy_zakladek</td></tr>
-<tr><td class='r muted'>3522</td><td><code>_t_z_nazwy_zakladki</code></td><td>NOMINALNA temperatura z nazwy zakladki &#x27;temp, rh&#x27;: &#x27;70, -&#x27; -&gt; 70.0,</td></tr>
-<tr><td class='r muted'>3536</td><td><code>_rh_z_nazwy_zakladki</code></td><td>Parsuje NOMINALNA wilgotnosc z nazwy zakladki &#x27;temp, rh&#x27; (np. &#x27;25, 51&#x27; -&gt; 51.0,</td></tr>
-<tr><td class='r muted'>3556</td><td><code>_wybierz_reprezentantow_temp</code></td><td>wpisy: lista (temp_zaokr, rh_lub_None, czy_powtorka, payload).</td></tr>
-<tr><td class='r muted'>3598</td><td><code>_znajdz_komorke_histerezy</code></td><td>Znajduje komorke z formula histerezy w arkuszu Wyniki (kolumna J, jedyna z &#x27;E219&#x27;).</td></tr>
-<tr><td class='r muted'>3624</td><td><code>_aktualizuj_formule_histerezy</code></td><td>Ustawia komorke histerezy w arkuszu Wyniki (kolumna J; w szablonie J23,</td></tr>
-<tr><td class='r muted'>3660</td><td><code>_uporzadkuj_tabele_wyniki</code></td><td>Porzadkuje dwie tabele wynikowe w arkuszu Wyniki: B1:I9 (temp+wilgotnosc)</td></tr>
-<tr><td class='r muted'>3690</td><td><code>_arkusz_wiersza</code></td><td></td></tr>
-<tr><td class='r muted'>3742</td><td><code>_czy_liczba</code></td><td></td></tr>
-<tr><td class='r muted'>3745</td><td><code>_temp_zaokr</code></td><td></td></tr>
-<tr><td class='r muted'>3804</td><td><code>_nominal_rh_wiersza</code></td><td>Nominal RH wiersza &#x27;Wynikow&#x27; do sortowania w grupie temperatury: z nazwy zakladki</td></tr>
-<tr><td class='r muted'>3821</td><td><code>_klucz_wiersza_rh</code></td><td>Kolejnosc wierszy tabel z wilgotnoscia: temperatura (zaokraglona) rosnaco,</td></tr>
-<tr><td class='r muted'>3854</td><td><code>_wiersze_formul</code></td><td>Wynik range.formula -&gt; lista wierszy (lista list), takze dla jednej kolumny/wiersza.</td></tr>
-<tr><td class='r muted'>3863</td><td><code>_kolumny_sekcji</code></td><td>Wiersz-wzor sekcji -&gt; [(indeks_kolumny, rodzaj &#x27;rh&#x27;/&#x27;t&#x27;, komorka_zakladki albo None)].</td></tr>
-<tr><td class='r muted'>3880</td><td><code>_sekcje_wynikow</code></td><td>Sekcje &#x27;Wynikow&#x27; wyswietlacz + wyjscie: ciagi wierszy z odwolaniami do zakladek.</td></tr>
-<tr><td class='r muted'>3898</td><td><code>_numer_kolumny</code></td><td></td></tr>
-<tr><td class='r muted'>3905</td><td><code>_wiersz_r1c1</code></td><td>Formuly R1C1 wiersza `wiersz` sekcji (od kolumny A do ostatniej kolumny sekcji):</td></tr>
-<tr><td class='r muted'>3925</td><td><code>_listy_wierszy_wynikow</code></td><td>(punkty z RH posortowane, reprezentanci temperatur posortowani) — jak tabele</td></tr>
-<tr><td class='r muted'>3950</td><td><code>_kolejnosc_wierszy_wynikow</code></td><td>wpisy {&#x27;arkusz&#x27;,&#x27;val_b&#x27;,&#x27;ma_rh&#x27;,&#x27;rh_ref&#x27;,&#x27;powtorka&#x27;} -&gt; (nazwy z RH, nazwy temperatur).</td></tr>
-<tr><td class='r muted'>3954</td><td><code>_t</code></td><td></td></tr>
-<tr><td class='r muted'>3965</td><td><code>_wyniki_polaczone</code></td><td>&#x27;Wyniki&#x27; szablonu wyswietlacz + wyjscie: kazda sekcja dostaje tyle wierszy, ile</td></tr>
-<tr><td class='r muted'>4006</td><td><code>_wiersz_stopki</code></td><td>Wiersz &#x27;ODLEGŁOŚĆ OD CZUJNIKA WZORCOWEGO&#x27; w kolumnie A &#x27;Wynikow&#x27; (None gdy brak).</td></tr>
-<tr><td class='r muted'>4028</td><td><code>data_po_angielsku</code></td><td>&#x27;05 ÷ 09 listopada 2026 r.&#x27; -&gt; &#x27;05 ÷ 09 November 2026&#x27;.</td></tr>
-<tr><td class='r muted'>4036</td><td><code>placeholdery_th_przetw</code></td><td>Teksty swiadectwa wyswietlacz + wyjscie (ang.): daty, rodzaj wyjscia, zakresy.</td></tr>
-<tr><td class='r muted'>4050</td><td><code>_tekst_liczby_en</code></td><td></td></tr>
-<tr><td class='r muted'>4055</td><td><code>_czytaj_tabele_wynikow_polaczonych</code></td><td>Sekcje &#x27;Wynikow&#x27; wyswietlacz + wyjscie jako teksty jak w komorkach:</td></tr>
-<tr><td class='r muted'>4073</td><td><code>_t</code></td><td></td></tr>
-<tr><td class='r muted'>4085</td><td><code>_komorki_wiersza</code></td><td>Komorki wiersza tabeli Word bez powtorzen scalen (gridSpan).</td></tr>
-<tr><td class='r muted'>4095</td><td><code>_ustaw_tekst_komorki</code></td><td>Tekst komorki w formacie pierwszego runu; `przypis` — indeks gorny po tekscie.</td></tr>
-<tr><td class='r muted'>4115</td><td><code>_dopasuj_wiersze_tabeli</code></td><td>Tyle wierszy danych, ile punktow — ostatni wiersz (dolna ramka) zostaje ostatni.</td></tr>
-<tr><td class='r muted'>4131</td><td><code>_tabele_wynikow_swiadectwa</code></td><td>Tabele wynikow szablonu: wiersz jednostek (3.) konczy sie &#x27;pass/fail&#x27;.</td></tr>
-<tr><td class='r muted'>4142</td><td><code>_wypelnij_swiadectwo_th_przetw</code></td><td>Tabele wynikow + przypis o histerezie (punkt powtorzony) wg sekcji &#x27;Wynikow&#x27;.</td></tr>
-<tr><td class='r muted'>4173</td><td><code>_dostosuj_xlwings</code></td><td>Otwiera kopie xlsx przez xlwings (COM Excel):</td></tr>
-<tr><td class='r muted'>4671</td><td><code>_odczytaj_kalibracje_xlwings</code></td><td>Czyta dane kalibracyjne z zakladek roboczych po pelnym przeliczeniu formul.</td></tr>
-<tr><td class='r muted'>4755</td><td><code>_brak_wartosci</code></td><td></td></tr>
-<tr><td class='r muted'>4912</td><td><code>utworz_kopie</code></td><td>Dla każdego rekordu z Strona 2:</td></tr>
-<tr><td class='r muted'>5064</td><td><code>_main_impl</code></td><td></td></tr>
-<tr><td class='r muted'>5235</td><td><code>_excel_options_subkey</code></td><td>Zwraca podklucz rejestru Excel\Options dla zainstalowanej wersji Office.</td></tr>
-<tr><td class='r muted'>5248</td><td><code>_czytaj_autorecover</code></td><td>Globalne ustawienie AutoRecover Excela: True/False (None = nie udalo sie odczytac).</td></tr>
-<tr><td class='r muted'>5264</td><td><code>_ustaw_autorecover</code></td><td>Ustawia globalne AutoRecover Excela (rejestr). Cicho ignoruje bledy.</td></tr>
-<tr><td class='r muted'>5277</td><td><code>_rozmiar_sciezki</code></td><td>Rozmiar pliku lub calego folderu w bajtach (bledy -&gt; 0).</td></tr>
-<tr><td class='r muted'>5294</td><td><code>_wyczysc_autorecover_folder</code></td><td>Usuwa stare pliki autoodzyskiwania Excela z %AppData%\Microsoft\Excel,</td></tr>
-<tr><td class='r muted'>5342</td><td><code>main</code></td><td></td></tr>
+<tr><td class='r muted'>2233</td><td><code>etykieta_numeru_arkusza</code></td><td>Pozycja listy F6:F8 dla etykiety numeru z PZ: &#x27;nr wew.&#x27; -&gt; &#x27;nr wewn.:&#x27;,</td></tr>
+<tr><td class='r muted'>2245</td><td><code>_pz_przyrzad_rekordu</code></td><td>Przyrzad z PZ dla rekordu Strony 2: po nr fabrycznym (kol. E), potem ewidencyjnym (F).</td></tr>
+<tr><td class='r muted'>2258</td><td><code>komorki_numeru_ewid</code></td><td>Drugi numer przyrzadu w naglowku arkusza obliczeniowego -&gt; {komorka: wartosc}.</td></tr>
+<tr><td class='r muted'>2288</td><td><code>nazwa_kopii</code></td><td>Nazwa kopii przyrzadu: zlecenie, pozycja, nr fabryczny i (gdy jest) nr ewidencyjny.</td></tr>
+<tr><td class='r muted'>2294</td><td><code>generuj_nazwe_pliku</code></td><td>Zastępuje w nazwie pliku szablonu:</td></tr>
+<tr><td class='r muted'>2318</td><td><code>_bezpieczna_nazwa_pliku</code></td><td>Zastępuje znaki niedozwolone w nazwach plików Windows znakiem &#x27;_&#x27;.</td></tr>
+<tr><td class='r muted'>2325</td><td><code>_parsuj_nazwe_pliku</code></td><td>Parsuje nazwe pliku kopii i zwraca (prefiks, rok, numer_fabryczny, typ).</td></tr>
+<tr><td class='r muted'>2358</td><td><code>_formatuj_date</code></td><td>Formatuje datetime/date jako &#x27;DD miesiaca YYYY r.&#x27; (np. &#x27;04 maja 2026 r.&#x27;)</td></tr>
+<tr><td class='r muted'>2365</td><td><code>_parsuj_date_dowolna</code></td><td>Zwraca datetime.date z datetime/date albo ze STRINGA (np. &#x27;02.07.2026&#x27;).</td></tr>
+<tr><td class='r muted'>2387</td><td><code>_formatuj_daty_wzorcowania</code></td><td>Formatuje liste dat jako polska date wzorcowania.</td></tr>
+<tr><td class='r muted'>2457</td><td><code>_bez_nr_ewid</code></td><td>Pusty nr ewidencyjny — &#x27;-&#x27; to szara kreska pustego pola Strony 2.</td></tr>
+<tr><td class='r muted'>2462</td><td><code>_zastap_tekst_w_dok</code></td><td>Zamienia placeholder we wszystkich paragrafach, tabelach i naglowkach/stopkach</td></tr>
+<tr><td class='r muted'>2470</td><td><code>_zastap_w_para</code></td><td></td></tr>
+<tr><td class='r muted'>2502</td><td><code>_zastap_w_kontenerze</code></td><td></td></tr>
+<tr><td class='r muted'>2523</td><td><code>_zastap_tekst_w_tabeli</code></td><td>Jak &#x27;_zastap_tekst_w_dok&#x27;, ale ograniczone do jednej, konkretnej tabeli.</td></tr>
+<tr><td class='r muted'>2551</td><td><code>_zastap_tekst_w_tabeli_z_sup_po</code></td><td>Like _zastap_tekst_w_tabeli but appends sup_text as superscript run after replaced value.</td></tr>
+<tr><td class='r muted'>2555</td><td><code>_dodaj_run_sup</code></td><td></td></tr>
+<tr><td class='r muted'>2594</td><td><code>_zastap_histereza_w_dok</code></td><td>Replaces [histereza] with superscript &#x27;1)&#x27; + note text about hysteresis measurement.</td></tr>
+<tr><td class='r muted'>2632</td><td><code>_podmien_w_para</code></td><td></td></tr>
+<tr><td class='r muted'>2677</td><td><code>_zastap_w_kontenerze</code></td><td></td></tr>
+<tr><td class='r muted'>2700</td><td><code>_znajdz_tabele_kalibracji</code></td><td>Zwraca liste tabel kalibracyjnych znalezionych w dokumencie (po obecnosci</td></tr>
+<tr><td class='r muted'>2723</td><td><code>_punkty_z_rh</code></td><td>Tylko punkty odczytane z wilgotnoscia (osiem pol, w tym &#x27;wartosc_odn_RH&#x27;).</td></tr>
+<tr><td class='r muted'>2728</td><td><code>_punkty_temp_only_zdeduplikowane</code></td><td>Wszystkie punkty zredukowane do jednego reprezentanta per zaokraglona</td></tr>
+<tr><td class='r muted'>2750</td><td><code>_uzupelnij_tabele_kalibracji</code></td><td>Wyszukuje tabele kalibracyjna/e w dokumencie (po &#x27;[wartość_odn_1]&#x27;) i wypelnia</td></tr>
+<tr><td class='r muted'>2782</td><td><code>_wypelnij_jedna_tabele_kalibracji</code></td><td>Dopasowuje liczbe wierszy placeholderow danej tabeli do liczby punktow</td></tr>
+<tr><td class='r muted'>2810</td><td><code>_klucz_sortowania</code></td><td></td></tr>
+<tr><td class='r muted'>2845</td><td><code>_pobierz_dolne_obramowanie</code></td><td>Zwraca per-komorkowa kopie elementu &lt;w:bottom&gt; z tcBorders danego wiersza</td></tr>
+<tr><td class='r muted'>2861</td><td><code>_ustaw_dolne_obramowanie</code></td><td></td></tr>
+<tr><td class='r muted'>2878</td><td><code>_wyczysc_dolne_obramowanie</code></td><td></td></tr>
+<tr><td class='r muted'>2930</td><td><code>_fmt</code></td><td></td></tr>
+<tr><td class='r muted'>2980</td><td><code>generuj_nazwe_word</code></td><td>Generuje nazwe pliku Word: &#x27;{nr_sw}_{prefiks}_LA_TH_{rok}.docx&#x27;</td></tr>
+<tr><td class='r muted'>2989</td><td><code>_pz_mapa_arkusze</code></td><td>Leniwie wczytuje mape PZ (po nr fabrycznym); cache na czas dzialania.</td></tr>
+<tr><td class='r muted'>3000</td><td><code>_pz_punkty_arkusze</code></td><td>Leniwie wczytuje punkty ZAMOWIONE w PZ (wartosci nominalne, np. (25, 30));</td></tr>
+<tr><td class='r muted'>3022</td><td><code>_nazwy_zakladek_z_pz</code></td><td>Podmienia nazwy zakladek na wartosci NOMINALNE z PZ (&#x27;25, 30&#x27; zamiast &#x27;25, 28&#x27;).</td></tr>
+<tr><td class='r muted'>3079</td><td><code>_wariant_uzytkownik</code></td><td>&#x27;... tylko temp.docx&#x27; -&gt; &#x27;... tylko temp (uzytkownik).docx&#x27; (wariant z UZYTKOWNIKIEM).</td></tr>
+<tr><td class='r muted'>3085</td><td><code>_klucz_naturalny</code></td><td>&#x27;U90337-9&#x27; &lt; &#x27;U90337-18&#x27; &lt; &#x27;U90337-100&#x27; — liczby porownywane jako liczby.</td></tr>
+<tr><td class='r muted'>3091</td><td><code>numery_swiadectw</code></td><td>Numer swiadectwa dla kazdej kopii (w kolejnosci kopii).</td></tr>
+<tr><td class='r muted'>3110</td><td><code>_nr_ewid_kopii</code></td><td>Nr ewidencyjny kopii: Strona 2 kol. F, a gdy pusta — z PZ (po nr fabrycznym).</td></tr>
+<tr><td class='r muted'>3119</td><td><code>utworz_kopie_word</code></td><td>Dla kazdej kopii Excel tworzy kopie dokumentu Word i wypelnia placeholdery:</td></tr>
+<tr><td class='r muted'>3307</td><td><code>_dopasuj_liczbe_zakładek</code></td><td>Usuwa nadmiarowe zakładki robocze (od końca) lub dodaje kopie</td></tr>
+<tr><td class='r muted'>3332</td><td><code>dostosuj_zakladki_i_wypelnij</code></td><td>Otwiera skopiowany plik xlsx i:</td></tr>
+<tr><td class='r muted'>3445</td><td><code>_uklad_wynikow</code></td><td>Tabele arkusza &#x27;Wyniki&#x27;: lista {&#x27;nazwa&#x27;, &#x27;kolumny&#x27;, &#x27;komorki&#x27;, &#x27;rodzaj&#x27;}</td></tr>
+<tr><td class='r muted'>3454</td><td><code>f</code></td><td></td></tr>
+<tr><td class='r muted'>3485</td><td><code>tabele_przetwornika</code></td><td>Tabele &#x27;Wynikow&#x27; dla przetwornika: t + RH -&gt; {&#x27;th&#x27;,&#x27;t&#x27;}; RH -&gt; {&#x27;th&#x27;} (z &#x27;-&#x27;</td></tr>
+<tr><td class='r muted'>3497</td><td><code>_kreski_temperatury</code></td><td>Przetwornik tylko RH w tabeli 253: Itm, tm, Δt -&gt; &#x27;-&#x27;; Ut (mA i °C) -&gt; jedna</td></tr>
+<tr><td class='r muted'>3519</td><td><code>klucz_histerezy</code></td><td>Komorka zakladki dla histerezy: RHm (I253 / G267), przetwornik t — tm (F260).</td></tr>
+<tr><td class='r muted'>3529</td><td><code>_czytaj_wiersz_formul</code></td><td></td></tr>
+<tr><td class='r muted'>3533</td><td><code>_zapisz_wiersz_formul</code></td><td></td></tr>
+<tr><td class='r muted'>3541</td><td><code>_usun_tabele</code></td><td>Tabela &#x27;Wynikow&#x27; niepotrzebna dla tego przyrzadu — usuwana razem z ramkami.</td></tr>
+<tr><td class='r muted'>3551</td><td><code>_wyczysc_wiersz</code></td><td></td></tr>
+<tr><td class='r muted'>3559</td><td><code>_arkusz_z_formuly</code></td><td></td></tr>
+<tr><td class='r muted'>3568</td><td><code>_podmien_arkusz_w_formule</code></td><td></td></tr>
+<tr><td class='r muted'>3575</td><td><code>_brak_wartosci</code></td><td>True gdy wartość jest pusta (None lub pusty string).</td></tr>
+<tr><td class='r muted'>3583</td><td><code>_to_jest_powtorka_kolizji</code></td><td>True, gdy nazwa zakladki ma sufiks &#x27; (N)&#x27; dodany przez _unikalne_nazwy_zakladek</td></tr>
+<tr><td class='r muted'>3592</td><td><code>_t_z_nazwy_zakladki</code></td><td>NOMINALNA temperatura z nazwy zakladki &#x27;temp, rh&#x27;: &#x27;70, -&#x27; -&gt; 70.0,</td></tr>
+<tr><td class='r muted'>3606</td><td><code>_rh_z_nazwy_zakladki</code></td><td>Parsuje NOMINALNA wilgotnosc z nazwy zakladki &#x27;temp, rh&#x27; (np. &#x27;25, 51&#x27; -&gt; 51.0,</td></tr>
+<tr><td class='r muted'>3626</td><td><code>_wybierz_reprezentantow_temp</code></td><td>wpisy: lista (temp_zaokr, rh_lub_None, czy_powtorka, payload).</td></tr>
+<tr><td class='r muted'>3668</td><td><code>_znajdz_komorke_histerezy</code></td><td>Znajduje komorke z formula histerezy w arkuszu Wyniki (kolumna J, jedyna z &#x27;E219&#x27;).</td></tr>
+<tr><td class='r muted'>3694</td><td><code>_aktualizuj_formule_histerezy</code></td><td>Ustawia komorke histerezy w arkuszu Wyniki (kolumna J; w szablonie J23,</td></tr>
+<tr><td class='r muted'>3730</td><td><code>_uporzadkuj_tabele_wyniki</code></td><td>Porzadkuje dwie tabele wynikowe w arkuszu Wyniki: B1:I9 (temp+wilgotnosc)</td></tr>
+<tr><td class='r muted'>3760</td><td><code>_arkusz_wiersza</code></td><td></td></tr>
+<tr><td class='r muted'>3812</td><td><code>_czy_liczba</code></td><td></td></tr>
+<tr><td class='r muted'>3815</td><td><code>_temp_zaokr</code></td><td></td></tr>
+<tr><td class='r muted'>3874</td><td><code>_nominal_rh_wiersza</code></td><td>Nominal RH wiersza &#x27;Wynikow&#x27; do sortowania w grupie temperatury: z nazwy zakladki</td></tr>
+<tr><td class='r muted'>3891</td><td><code>_klucz_wiersza_rh</code></td><td>Kolejnosc wierszy tabel z wilgotnoscia: temperatura (zaokraglona) rosnaco,</td></tr>
+<tr><td class='r muted'>3924</td><td><code>_wiersze_formul</code></td><td>Wynik range.formula -&gt; lista wierszy (lista list), takze dla jednej kolumny/wiersza.</td></tr>
+<tr><td class='r muted'>3933</td><td><code>_kolumny_sekcji</code></td><td>Wiersz-wzor sekcji -&gt; [(indeks_kolumny, rodzaj &#x27;rh&#x27;/&#x27;t&#x27;, komorka_zakladki albo None)].</td></tr>
+<tr><td class='r muted'>3950</td><td><code>_sekcje_wynikow</code></td><td>Sekcje &#x27;Wynikow&#x27; wyswietlacz + wyjscie: ciagi wierszy z odwolaniami do zakladek.</td></tr>
+<tr><td class='r muted'>3968</td><td><code>_numer_kolumny</code></td><td></td></tr>
+<tr><td class='r muted'>3975</td><td><code>_wiersz_r1c1</code></td><td>Formuly R1C1 wiersza `wiersz` sekcji (od kolumny A do ostatniej kolumny sekcji):</td></tr>
+<tr><td class='r muted'>3995</td><td><code>_listy_wierszy_wynikow</code></td><td>(punkty z RH posortowane, reprezentanci temperatur posortowani) — jak tabele</td></tr>
+<tr><td class='r muted'>4020</td><td><code>_kolejnosc_wierszy_wynikow</code></td><td>wpisy {&#x27;arkusz&#x27;,&#x27;val_b&#x27;,&#x27;ma_rh&#x27;,&#x27;rh_ref&#x27;,&#x27;powtorka&#x27;} -&gt; (nazwy z RH, nazwy temperatur).</td></tr>
+<tr><td class='r muted'>4024</td><td><code>_t</code></td><td></td></tr>
+<tr><td class='r muted'>4035</td><td><code>_wyniki_polaczone</code></td><td>&#x27;Wyniki&#x27; szablonu wyswietlacz + wyjscie: kazda sekcja dostaje tyle wierszy, ile</td></tr>
+<tr><td class='r muted'>4076</td><td><code>_wiersz_stopki</code></td><td>Wiersz &#x27;ODLEGŁOŚĆ OD CZUJNIKA WZORCOWEGO&#x27; w kolumnie A &#x27;Wynikow&#x27; (None gdy brak).</td></tr>
+<tr><td class='r muted'>4098</td><td><code>data_po_angielsku</code></td><td>&#x27;05 ÷ 09 listopada 2026 r.&#x27; -&gt; &#x27;05 ÷ 09 November 2026&#x27;.</td></tr>
+<tr><td class='r muted'>4106</td><td><code>placeholdery_th_przetw</code></td><td>Teksty swiadectwa wyswietlacz + wyjscie (ang.): daty, rodzaj wyjscia, zakresy.</td></tr>
+<tr><td class='r muted'>4120</td><td><code>_tekst_liczby_en</code></td><td></td></tr>
+<tr><td class='r muted'>4125</td><td><code>_czytaj_tabele_wynikow_polaczonych</code></td><td>Sekcje &#x27;Wynikow&#x27; wyswietlacz + wyjscie jako teksty jak w komorkach:</td></tr>
+<tr><td class='r muted'>4143</td><td><code>_t</code></td><td></td></tr>
+<tr><td class='r muted'>4155</td><td><code>_komorki_wiersza</code></td><td>Komorki wiersza tabeli Word bez powtorzen scalen (gridSpan).</td></tr>
+<tr><td class='r muted'>4165</td><td><code>_ustaw_tekst_komorki</code></td><td>Tekst komorki w formacie pierwszego runu; `przypis` — indeks gorny po tekscie.</td></tr>
+<tr><td class='r muted'>4185</td><td><code>_dopasuj_wiersze_tabeli</code></td><td>Tyle wierszy danych, ile punktow — ostatni wiersz (dolna ramka) zostaje ostatni.</td></tr>
+<tr><td class='r muted'>4201</td><td><code>_tabele_wynikow_swiadectwa</code></td><td>Tabele wynikow szablonu: wiersz jednostek (3.) konczy sie &#x27;pass/fail&#x27;.</td></tr>
+<tr><td class='r muted'>4212</td><td><code>_wypelnij_swiadectwo_th_przetw</code></td><td>Tabele wynikow + przypis o histerezie (punkt powtorzony) wg sekcji &#x27;Wynikow&#x27;.</td></tr>
+<tr><td class='r muted'>4243</td><td><code>_dostosuj_xlwings</code></td><td>Otwiera kopie xlsx przez xlwings (COM Excel):</td></tr>
+<tr><td class='r muted'>4747</td><td><code>_odczytaj_kalibracje_xlwings</code></td><td>Czyta dane kalibracyjne z zakladek roboczych po pelnym przeliczeniu formul.</td></tr>
+<tr><td class='r muted'>4831</td><td><code>_brak_wartosci</code></td><td></td></tr>
+<tr><td class='r muted'>4988</td><td><code>utworz_kopie</code></td><td>Dla każdego rekordu z Strona 2:</td></tr>
+<tr><td class='r muted'>5140</td><td><code>_main_impl</code></td><td></td></tr>
+<tr><td class='r muted'>5311</td><td><code>_excel_options_subkey</code></td><td>Zwraca podklucz rejestru Excel\Options dla zainstalowanej wersji Office.</td></tr>
+<tr><td class='r muted'>5324</td><td><code>_czytaj_autorecover</code></td><td>Globalne ustawienie AutoRecover Excela: True/False (None = nie udalo sie odczytac).</td></tr>
+<tr><td class='r muted'>5340</td><td><code>_ustaw_autorecover</code></td><td>Ustawia globalne AutoRecover Excela (rejestr). Cicho ignoruje bledy.</td></tr>
+<tr><td class='r muted'>5353</td><td><code>_rozmiar_sciezki</code></td><td>Rozmiar pliku lub calego folderu w bajtach (bledy -&gt; 0).</td></tr>
+<tr><td class='r muted'>5370</td><td><code>_wyczysc_autorecover_folder</code></td><td>Usuwa stare pliki autoodzyskiwania Excela z %AppData%\Microsoft\Excel,</td></tr>
+<tr><td class='r muted'>5418</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
 <details><summary><code>generuj_obserwacje.py</code> — 160 funkcji, 5231 linii <span class='muted'>· Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi.</span></summary>
 <table class="fn"><tbody>
@@ -1039,73 +1042,74 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <table class="fn"><tbody>
 <tr><td class='r muted'>19</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
-<details><summary><code>pz_dane.py</code> — 65 funkcji, 1727 linii <span class='muted'>· wspolny modul do wczytywania danych przyrzadow z:</span></summary>
+<details><summary><code>pz_dane.py</code> — 66 funkcji, 1748 linii <span class='muted'>· wspolny modul do wczytywania danych przyrzadow z:</span></summary>
 <table class="fn"><tbody>
 <tr><td class='r muted'>48</td><td><code>__init__</code></td><td></td></tr>
-<tr><td class='r muted'>66</td><td><code>__repr__</code></td><td></td></tr>
-<tr><td class='r muted'>76</td><td><code>normalizuj_serial</code></td><td>Klucz do dopasowania: bez spacji, wielkie litery, bez kropek/przecinkow na koncu.</td></tr>
-<tr><td class='r muted'>117</td><td><code>serial_z_nazwy_pliku</code></td><td>Nr fabryczny przyrzadu z nazwy pliku loggera albo pliku wynikow — klucz</td></tr>
-<tr><td class='r muted'>163</td><td><code>prefiks_z_szablonu</code></td><td>&#x27;xxx_LA_TH_2026 - protokol CC.xlsx&#x27; + &#x27;221&#x27; -&gt; &#x27;221_LA_TH_2026&#x27;.</td></tr>
-<tr><td class='r muted'>168</td><td><code>nazwa_pliku_opracowania</code></td><td></td></tr>
-<tr><td class='r muted'>172</td><td><code>zlecenie_przyrzadu</code></td><td>Numer zlecenia przyrzadu z PZ (szukany po nr fabrycznym albo ewidencyjnym —</td></tr>
-<tr><td class='r muted'>183</td><td><code>_norm_txt</code></td><td>Normalizacja nazw (producent/typ) do dopasowania rozmytego.</td></tr>
-<tr><td class='r muted'>190</td><td><code>_oczysc</code></td><td>Porzadkuje wartosc do wpisania: zbedne spacje, koncowe znaki interpunkcyjne.</td></tr>
-<tr><td class='r muted'>251</td><td><code>_ewidencyjne_z_nawiasow</code></td><td>Nr ewidencyjne z nawiasow za numerami fabrycznymi, rownolegle do _wytnij_serial_liste.</td></tr>
-<tr><td class='r muted'>265</td><td><code>_wytnij_serial_liste</code></td><td>Zwraca liste serial-i z czesci &#x27;obiekt&#x27; (obsluguje kilka po przecinku).</td></tr>
-<tr><td class='r muted'>274</td><td><code>_parsuj_pole</code></td><td>Zwraca (typ, wytworca) z fragmentu tekstu.</td></tr>
-<tr><td class='r muted'>288</td><td><code>_numer_ewidencyjny</code></td><td>Numer ewidencyjny z fragmentu opisu (znane zapisy, potem dowolna etykieta).</td></tr>
-<tr><td class='r muted'>301</td><td><code>sklej_numer</code></td><td>Numer rozerwany przez warstwe tekstowa PDF (tekst wyjustowany): &#x27;371 72104&#x27; -&gt;</td></tr>
-<tr><td class='r muted'>314</td><td><code>rozdziel_wytworce</code></td><td>&#x27;Testo – wzorcowanie czujnika&#x27; -&gt; (&#x27;Testo&#x27;, &#x27;– wzorcowanie czujnika&#x27;).</td></tr>
-<tr><td class='r muted'>323</td><td><code>typ_bez_producenta</code></td><td>&#x27;testo 175T2&#x27; przy producencie &#x27;Testo&#x27; -&gt; &#x27;175T2&#x27;. W protokole producent</td></tr>
-<tr><td class='r muted'>345</td><td><code>_parsuj_bullet</code></td><td>Jeden wypunktowany podpunkt: &#x27;• nr fabr.: 40118669, nr ewid.: Q/LOG/36&#x27;</td></tr>
-<tr><td class='r muted'>405</td><td><code>_parsuj_wskaznik_po_obiekcie</code></td><td>Uklad &#x27;czujnik + wskaznik&#x27;: polaczony przyrzad, w ktorym czesc odczytowa ma</td></tr>
-<tr><td class='r muted'>475</td><td><code>_numeracja_to_podpunkty</code></td><td>Czy &#x27;1) 2) 3)&#x27; to SZTUKI jednej pozycji, a nie osobne pozycje PZ?</td></tr>
-<tr><td class='r muted'>503</td><td><code>_parsuj_wpis</code></td><td>Parsuje jeden wpis &#x27;Obiekty wzorcowania&#x27; -&gt; lista PZPrzyrzad.</td></tr>
-<tr><td class='r muted'>593</td><td><code>_parsuj_zleceniodawce</code></td><td>Zwraca blok adresowy ZLECENIODAWCY (nazwa + ulica + kod/miasto) jako tekst</td></tr>
-<tr><td class='r muted'>606</td><td><code>_parsuj_uzytkownikow_wg_pozycji</code></td><td>Mapa: numer pozycji przyrzadu -&gt; blok adresowy JEGO uzytkownika.</td></tr>
-<tr><td class='r muted'>636</td><td><code>_parsuj_uzytkownik</code></td><td>Zwraca blok adresowy uzytkownika (bez pustych linii i notatki &#x27;Uwaga&#x27;), albo &#x27;&#x27;.</td></tr>
-<tr><td class='r muted'>645</td><td><code>_numer_zlecenia_th</code></td><td>Zwraca numer zlecenia (samo &#x27;119&#x27;); przy wielu zleceniach preferuje /LA/TH/.</td></tr>
-<tr><td class='r muted'>667</td><td><code>_numery_pozycji</code></td><td>Numery pozycji z naglowka wiersza metody: &#x27;1), 8), 9)&#x27; oraz zakresy &#x27;2) ÷ 7)&#x27;.</td></tr>
-<tr><td class='r muted'>677</td><td><code>_pozycje_komory</code></td><td>Numery pozycji wzorcowanych w KOMORZE KLIMATYCZNEJ (nasz protokol CC/CC-04) —</td></tr>
-<tr><td class='r muted'>743</td><td><code>_bez_przypisow</code></td><td>Usuwa linie przypisow o powtorzeniu punktu (histereza).</td></tr>
-<tr><td class='r muted'>756</td><td><code>_punkty_z_fragmentu</code></td><td>Punkty (T, RH|None) z jednego fragmentu sekcji &#x27;Zakres wzorcowania&#x27;.</td></tr>
-<tr><td class='r muted'>825</td><td><code>_scal_punkty</code></td><td>Laczy punkty z wielu POZYCJI (przyrzadow) i wielu PZ w jedna liste punktow komory.</td></tr>
-<tr><td class='r muted'>849</td><td><code>punkty_wzorcowania</code></td><td>Punkty pomiarowe ZAMOWIONE w PZ (sekcja &#x27;Zakres wzorcowania&#x27;) — lista krotek</td></tr>
-<tr><td class='r muted'>870</td><td><code>punkty_wzorcowania_grupy</code></td><td>To samo co punkty_wzorcowania, ale z podzialem na POZYCJE (przyrzady) — jedna grupa</td></tr>
-<tr><td class='r muted'>902</td><td><code>punkty_wg_pozycji</code></td><td>Mapa: numer pozycji PZ -&gt; lista punktow zamowionych DLA TEJ pozycji (przyrzadu).</td></tr>
-<tr><td class='r muted'>934</td><td><code>wczytaj_punkty_przyrzadow</code></td><td>Mapa: nr fabryczny/ewidencyjny przyrzadu -&gt; punkty ZAMOWIONE wlasnie dla niego.</td></tr>
-<tr><td class='r muted'>976</td><td><code>_opis_punktow</code></td><td></td></tr>
-<tr><td class='r muted'>980</td><td><code>wczytaj_punkty</code></td><td>Punkty zamowione w PZ z folderu i we wszystkich ich pozycjach.</td></tr>
-<tr><td class='r muted'>1019</td><td><code>_cel_skrotu</code></td><td>Plik, na ktory wskazuje skrot Windows (.lnk), albo None.</td></tr>
-<tr><td class='r muted'>1030</td><td><code>pliki_pz</code></td><td>PDF-y PZ z folderu: pliki .pdf ORAZ skroty .lnk do PDF-ow.</td></tr>
-<tr><td class='r muted'>1069</td><td><code>numery_zlecen</code></td><td>Numery zlecen z numeru pomiaru: &#x27;242, 245, 256&#x27; -&gt; {&#x27;242&#x27;, &#x27;245&#x27;, &#x27;256&#x27;}.</td></tr>
-<tr><td class='r muted'>1074</td><td><code>zlecenia_pz</code></td><td>Numery zlecen, ktorych dotyczy PZ: z nazwy pliku ORAZ z linii &#x27;Numer(y) zlecen</td></tr>
-<tr><td class='r muted'>1100</td><td><code>podziel_pz_wg_zlecen</code></td><td>(pasujace, pozostale) — PZ zlecen biezacego pomiaru i PZ innych zlecen.</td></tr>
-<tr><td class='r muted'>1125</td><td><code>klucze_przyrzadow</code></td><td>Znormalizowane nr fabryczne i ewidencyjne przyrzadow z listy PZ.</td></tr>
-<tr><td class='r muted'>1143</td><td><code>_zasilanie_wg_pozycji</code></td><td>{pozycja: &#x27;Uz = (24,0 ± 0,1) V DC.&#x27;} z bloku &#x27;UWAGA:&#x27;.</td></tr>
-<tr><td class='r muted'>1162</td><td><code>parsuj_pdf</code></td><td>Parsuje jeden PDF PZ -&gt; lista PZPrzyrzad.</td></tr>
-<tr><td class='r muted'>1171</td><td><code>_podziel_na_wpisy</code></td><td>re.split sekcji po &#x27;1) &#x27;, &#x27;2) &#x27; ... -&gt; [prefix, &#x27;1&#x27;, tekst1, &#x27;2&#x27;, tekst2, ...].</td></tr>
-<tr><td class='r muted'>1194</td><td><code>rok_produkcji</code></td><td>Rok produkcji z opisu przyrzadu w PZ: pierwsze &#x27;year of production: NNNN&#x27; po jego</td></tr>
-<tr><td class='r muted'>1210</td><td><code>parsuj_tekst</code></td><td>Parsuje TEKST wyciagniety z PZ -&gt; lista PZPrzyrzad.</td></tr>
-<tr><td class='r muted'>1288</td><td><code>wczytaj_pz</code></td><td>Wczytuje PDFy z folder_pz -&gt; dict[normalizuj_serial(nr_fabr) -&gt; PZPrzyrzad].</td></tr>
-<tr><td class='r muted'>1349</td><td><code>_do_float</code></td><td></td></tr>
-<tr><td class='r muted'>1356</td><td><code>wczytaj_zestawienie</code></td><td>Wczytuje liste wpisow: [(producent_norm, typ_norm, t_res, rh_res), ...].</td></tr>
-<tr><td class='r muted'>1393</td><td><code>rozdzielczosc_zestawienie</code></td><td>Rozmyte dopasowanie (producent, typ) do Zestawienia. Kolumna Typ bywa wieloliniowa</td></tr>
-<tr><td class='r muted'>1448</td><td><code>rozdzielczosci_wg_temperatury</code></td><td>Lista [(zakres, wartosc), ...] z opisu rozdzielczosci temperatury.</td></tr>
-<tr><td class='r muted'>1514</td><td><code>_odleglosc_od_zakresu</code></td><td></td></tr>
-<tr><td class='r muted'>1521</td><td><code>rozdzielczosc_dla_temperatury</code></td><td>Rozdzielczosc temperatury do wpisania w zakladce o temperaturze `temp`.</td></tr>
-<tr><td class='r muted'>1562</td><td><code>_fmt_t</code></td><td>Temperatura do komunikatu: &#x27;70&#x27;, &#x27;-10&#x27;, &#x27;4,5&#x27;.</td></tr>
-<tr><td class='r muted'>1571</td><td><code>rozdzielczosc_z_kolumny</code></td><td>Rozdzielczosc = najmniejsze miejsce dziesietne, ktore sie zmienia w kolumnie:</td></tr>
-<tr><td class='r muted'>1614</td><td><code>__init__</code></td><td></td></tr>
-<tr><td class='r muted'>1624</td><td><code>jednostka</code></td><td></td></tr>
-<tr><td class='r muted'>1627</td><td><code>__repr__</code></td><td></td></tr>
-<tr><td class='r muted'>1632</td><td><code>_bez_kreski</code></td><td></td></tr>
-<tr><td class='r muted'>1637</td><td><code>sygnal_z_tekstu</code></td><td>&#x27;Prąd&#x27; / &#x27;Napięcie&#x27; z wpisu operatora albo z jednostki (&#x27;mA&#x27;, &#x27;V&#x27;, &#x27;U&#x27;, &#x27;I&#x27;).</td></tr>
-<tr><td class='r muted'>1649</td><td><code>przetworniki_z_tabeli</code></td><td>{nr fabryczny (znormalizowany): Przetwornik} z tabeli panelu.</td></tr>
-<tr><td class='r muted'>1666</td><td><code>_liczba_txt</code></td><td></td></tr>
-<tr><td class='r muted'>1670</td><td><code>opis_skalowania</code></td><td>Tekst do Strony 2 (M — temperatura, N — wilgotnosc), jak wpisywany recznie:</td></tr>
-<tr><td class='r muted'>1691</td><td><code>zakresy_ze_skalowania</code></td><td>Opis ze Strony 2 -&gt; ((wy_od, wy_do, &#x27;mA&#x27;|&#x27;V&#x27;|None), (od, do)) albo None.</td></tr>
-<tr><td class='r muted'>1711</td><td><code>kanaly_z_uwag</code></td><td>&#x27;Uwagi&#x27; ze Strony 2 -&gt; (kanal_t, kanal_rh, kanaly_bez_opisu). Kanaly z opisem</td></tr>
+<tr><td class='r muted'>70</td><td><code>__repr__</code></td><td></td></tr>
+<tr><td class='r muted'>80</td><td><code>normalizuj_serial</code></td><td>Klucz do dopasowania: bez spacji, wielkie litery, bez kropek/przecinkow na koncu.</td></tr>
+<tr><td class='r muted'>121</td><td><code>serial_z_nazwy_pliku</code></td><td>Nr fabryczny przyrzadu z nazwy pliku loggera albo pliku wynikow — klucz</td></tr>
+<tr><td class='r muted'>167</td><td><code>prefiks_z_szablonu</code></td><td>&#x27;xxx_LA_TH_2026 - protokol CC.xlsx&#x27; + &#x27;221&#x27; -&gt; &#x27;221_LA_TH_2026&#x27;.</td></tr>
+<tr><td class='r muted'>172</td><td><code>nazwa_pliku_opracowania</code></td><td></td></tr>
+<tr><td class='r muted'>176</td><td><code>zlecenie_przyrzadu</code></td><td>Numer zlecenia przyrzadu z PZ (szukany po nr fabrycznym albo ewidencyjnym —</td></tr>
+<tr><td class='r muted'>187</td><td><code>_norm_txt</code></td><td>Normalizacja nazw (producent/typ) do dopasowania rozmytego.</td></tr>
+<tr><td class='r muted'>194</td><td><code>_oczysc</code></td><td>Porzadkuje wartosc do wpisania: zbedne spacje, koncowe znaki interpunkcyjne.</td></tr>
+<tr><td class='r muted'>255</td><td><code>_ewidencyjne_z_nawiasow</code></td><td>Nr ewidencyjne z nawiasow za numerami fabrycznymi, rownolegle do _wytnij_serial_liste.</td></tr>
+<tr><td class='r muted'>269</td><td><code>_wytnij_serial_liste</code></td><td>Zwraca liste serial-i z czesci &#x27;obiekt&#x27; (obsluguje kilka po przecinku).</td></tr>
+<tr><td class='r muted'>278</td><td><code>_parsuj_pole</code></td><td>Zwraca (typ, wytworca) z fragmentu tekstu.</td></tr>
+<tr><td class='r muted'>292</td><td><code>_numer_ewidencyjny</code></td><td>Numer ewidencyjny z fragmentu opisu (znane zapisy, potem dowolna etykieta).</td></tr>
+<tr><td class='r muted'>298</td><td><code>_etykieta_ewidencyjnego</code></td><td>Etykieta, pod ktora PZ podaje numer ewidencyjny: &#x27;nr ewid.:&#x27; -&gt; &#x27;nr ewid.&#x27;,</td></tr>
+<tr><td class='r muted'>317</td><td><code>sklej_numer</code></td><td>Numer rozerwany przez warstwe tekstowa PDF (tekst wyjustowany): &#x27;371 72104&#x27; -&gt;</td></tr>
+<tr><td class='r muted'>330</td><td><code>rozdziel_wytworce</code></td><td>&#x27;Testo – wzorcowanie czujnika&#x27; -&gt; (&#x27;Testo&#x27;, &#x27;– wzorcowanie czujnika&#x27;).</td></tr>
+<tr><td class='r muted'>339</td><td><code>typ_bez_producenta</code></td><td>&#x27;testo 175T2&#x27; przy producencie &#x27;Testo&#x27; -&gt; &#x27;175T2&#x27;. W protokole producent</td></tr>
+<tr><td class='r muted'>361</td><td><code>_parsuj_bullet</code></td><td>Jeden wypunktowany podpunkt: &#x27;• nr fabr.: 40118669, nr ewid.: Q/LOG/36&#x27;</td></tr>
+<tr><td class='r muted'>423</td><td><code>_parsuj_wskaznik_po_obiekcie</code></td><td>Uklad &#x27;czujnik + wskaznik&#x27;: polaczony przyrzad, w ktorym czesc odczytowa ma</td></tr>
+<tr><td class='r muted'>494</td><td><code>_numeracja_to_podpunkty</code></td><td>Czy &#x27;1) 2) 3)&#x27; to SZTUKI jednej pozycji, a nie osobne pozycje PZ?</td></tr>
+<tr><td class='r muted'>522</td><td><code>_parsuj_wpis</code></td><td>Parsuje jeden wpis &#x27;Obiekty wzorcowania&#x27; -&gt; lista PZPrzyrzad.</td></tr>
+<tr><td class='r muted'>614</td><td><code>_parsuj_zleceniodawce</code></td><td>Zwraca blok adresowy ZLECENIODAWCY (nazwa + ulica + kod/miasto) jako tekst</td></tr>
+<tr><td class='r muted'>627</td><td><code>_parsuj_uzytkownikow_wg_pozycji</code></td><td>Mapa: numer pozycji przyrzadu -&gt; blok adresowy JEGO uzytkownika.</td></tr>
+<tr><td class='r muted'>657</td><td><code>_parsuj_uzytkownik</code></td><td>Zwraca blok adresowy uzytkownika (bez pustych linii i notatki &#x27;Uwaga&#x27;), albo &#x27;&#x27;.</td></tr>
+<tr><td class='r muted'>666</td><td><code>_numer_zlecenia_th</code></td><td>Zwraca numer zlecenia (samo &#x27;119&#x27;); przy wielu zleceniach preferuje /LA/TH/.</td></tr>
+<tr><td class='r muted'>688</td><td><code>_numery_pozycji</code></td><td>Numery pozycji z naglowka wiersza metody: &#x27;1), 8), 9)&#x27; oraz zakresy &#x27;2) ÷ 7)&#x27;.</td></tr>
+<tr><td class='r muted'>698</td><td><code>_pozycje_komory</code></td><td>Numery pozycji wzorcowanych w KOMORZE KLIMATYCZNEJ (nasz protokol CC/CC-04) —</td></tr>
+<tr><td class='r muted'>764</td><td><code>_bez_przypisow</code></td><td>Usuwa linie przypisow o powtorzeniu punktu (histereza).</td></tr>
+<tr><td class='r muted'>777</td><td><code>_punkty_z_fragmentu</code></td><td>Punkty (T, RH|None) z jednego fragmentu sekcji &#x27;Zakres wzorcowania&#x27;.</td></tr>
+<tr><td class='r muted'>846</td><td><code>_scal_punkty</code></td><td>Laczy punkty z wielu POZYCJI (przyrzadow) i wielu PZ w jedna liste punktow komory.</td></tr>
+<tr><td class='r muted'>870</td><td><code>punkty_wzorcowania</code></td><td>Punkty pomiarowe ZAMOWIONE w PZ (sekcja &#x27;Zakres wzorcowania&#x27;) — lista krotek</td></tr>
+<tr><td class='r muted'>891</td><td><code>punkty_wzorcowania_grupy</code></td><td>To samo co punkty_wzorcowania, ale z podzialem na POZYCJE (przyrzady) — jedna grupa</td></tr>
+<tr><td class='r muted'>923</td><td><code>punkty_wg_pozycji</code></td><td>Mapa: numer pozycji PZ -&gt; lista punktow zamowionych DLA TEJ pozycji (przyrzadu).</td></tr>
+<tr><td class='r muted'>955</td><td><code>wczytaj_punkty_przyrzadow</code></td><td>Mapa: nr fabryczny/ewidencyjny przyrzadu -&gt; punkty ZAMOWIONE wlasnie dla niego.</td></tr>
+<tr><td class='r muted'>997</td><td><code>_opis_punktow</code></td><td></td></tr>
+<tr><td class='r muted'>1001</td><td><code>wczytaj_punkty</code></td><td>Punkty zamowione w PZ z folderu i we wszystkich ich pozycjach.</td></tr>
+<tr><td class='r muted'>1040</td><td><code>_cel_skrotu</code></td><td>Plik, na ktory wskazuje skrot Windows (.lnk), albo None.</td></tr>
+<tr><td class='r muted'>1051</td><td><code>pliki_pz</code></td><td>PDF-y PZ z folderu: pliki .pdf ORAZ skroty .lnk do PDF-ow.</td></tr>
+<tr><td class='r muted'>1090</td><td><code>numery_zlecen</code></td><td>Numery zlecen z numeru pomiaru: &#x27;242, 245, 256&#x27; -&gt; {&#x27;242&#x27;, &#x27;245&#x27;, &#x27;256&#x27;}.</td></tr>
+<tr><td class='r muted'>1095</td><td><code>zlecenia_pz</code></td><td>Numery zlecen, ktorych dotyczy PZ: z nazwy pliku ORAZ z linii &#x27;Numer(y) zlecen</td></tr>
+<tr><td class='r muted'>1121</td><td><code>podziel_pz_wg_zlecen</code></td><td>(pasujace, pozostale) — PZ zlecen biezacego pomiaru i PZ innych zlecen.</td></tr>
+<tr><td class='r muted'>1146</td><td><code>klucze_przyrzadow</code></td><td>Znormalizowane nr fabryczne i ewidencyjne przyrzadow z listy PZ.</td></tr>
+<tr><td class='r muted'>1164</td><td><code>_zasilanie_wg_pozycji</code></td><td>{pozycja: &#x27;Uz = (24,0 ± 0,1) V DC.&#x27;} z bloku &#x27;UWAGA:&#x27;.</td></tr>
+<tr><td class='r muted'>1183</td><td><code>parsuj_pdf</code></td><td>Parsuje jeden PDF PZ -&gt; lista PZPrzyrzad.</td></tr>
+<tr><td class='r muted'>1192</td><td><code>_podziel_na_wpisy</code></td><td>re.split sekcji po &#x27;1) &#x27;, &#x27;2) &#x27; ... -&gt; [prefix, &#x27;1&#x27;, tekst1, &#x27;2&#x27;, tekst2, ...].</td></tr>
+<tr><td class='r muted'>1215</td><td><code>rok_produkcji</code></td><td>Rok produkcji z opisu przyrzadu w PZ: pierwsze &#x27;year of production: NNNN&#x27; po jego</td></tr>
+<tr><td class='r muted'>1231</td><td><code>parsuj_tekst</code></td><td>Parsuje TEKST wyciagniety z PZ -&gt; lista PZPrzyrzad.</td></tr>
+<tr><td class='r muted'>1309</td><td><code>wczytaj_pz</code></td><td>Wczytuje PDFy z folder_pz -&gt; dict[normalizuj_serial(nr_fabr) -&gt; PZPrzyrzad].</td></tr>
+<tr><td class='r muted'>1370</td><td><code>_do_float</code></td><td></td></tr>
+<tr><td class='r muted'>1377</td><td><code>wczytaj_zestawienie</code></td><td>Wczytuje liste wpisow: [(producent_norm, typ_norm, t_res, rh_res), ...].</td></tr>
+<tr><td class='r muted'>1414</td><td><code>rozdzielczosc_zestawienie</code></td><td>Rozmyte dopasowanie (producent, typ) do Zestawienia. Kolumna Typ bywa wieloliniowa</td></tr>
+<tr><td class='r muted'>1469</td><td><code>rozdzielczosci_wg_temperatury</code></td><td>Lista [(zakres, wartosc), ...] z opisu rozdzielczosci temperatury.</td></tr>
+<tr><td class='r muted'>1535</td><td><code>_odleglosc_od_zakresu</code></td><td></td></tr>
+<tr><td class='r muted'>1542</td><td><code>rozdzielczosc_dla_temperatury</code></td><td>Rozdzielczosc temperatury do wpisania w zakladce o temperaturze `temp`.</td></tr>
+<tr><td class='r muted'>1583</td><td><code>_fmt_t</code></td><td>Temperatura do komunikatu: &#x27;70&#x27;, &#x27;-10&#x27;, &#x27;4,5&#x27;.</td></tr>
+<tr><td class='r muted'>1592</td><td><code>rozdzielczosc_z_kolumny</code></td><td>Rozdzielczosc = najmniejsze miejsce dziesietne, ktore sie zmienia w kolumnie:</td></tr>
+<tr><td class='r muted'>1635</td><td><code>__init__</code></td><td></td></tr>
+<tr><td class='r muted'>1645</td><td><code>jednostka</code></td><td></td></tr>
+<tr><td class='r muted'>1648</td><td><code>__repr__</code></td><td></td></tr>
+<tr><td class='r muted'>1653</td><td><code>_bez_kreski</code></td><td></td></tr>
+<tr><td class='r muted'>1658</td><td><code>sygnal_z_tekstu</code></td><td>&#x27;Prąd&#x27; / &#x27;Napięcie&#x27; z wpisu operatora albo z jednostki (&#x27;mA&#x27;, &#x27;V&#x27;, &#x27;U&#x27;, &#x27;I&#x27;).</td></tr>
+<tr><td class='r muted'>1670</td><td><code>przetworniki_z_tabeli</code></td><td>{nr fabryczny (znormalizowany): Przetwornik} z tabeli panelu.</td></tr>
+<tr><td class='r muted'>1687</td><td><code>_liczba_txt</code></td><td></td></tr>
+<tr><td class='r muted'>1691</td><td><code>opis_skalowania</code></td><td>Tekst do Strony 2 (M — temperatura, N — wilgotnosc), jak wpisywany recznie:</td></tr>
+<tr><td class='r muted'>1712</td><td><code>zakresy_ze_skalowania</code></td><td>Opis ze Strony 2 -&gt; ((wy_od, wy_do, &#x27;mA&#x27;|&#x27;V&#x27;|None), (od, do)) albo None.</td></tr>
+<tr><td class='r muted'>1732</td><td><code>kanaly_z_uwag</code></td><td>&#x27;Uwagi&#x27; ze Strony 2 -&gt; (kanal_t, kanal_rh, kanaly_bez_opisu). Kanaly z opisem</td></tr>
 </tbody></table></details>
 <details><summary><code>wypelnij_warunki.py</code> — 4 funkcji, 177 linii <span class='muted'>· krok 4: warunki srodowiskowe w protokole.</span></summary>
 <table class="fn"><tbody>
