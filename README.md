@@ -159,14 +159,14 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5504 | 170 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5231 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5241 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
-| `pz_dane.py` | 1748 | 66 | wspolny modul do wczytywania danych przyrzadow z: |
+| `pz_dane.py` | 1831 | 73 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1142 testów | 64 plików `test_*.py` (unittest) |
+| `testy/` | — | 1160 testów | 65 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1142 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1160 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,14 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Numery przyrządów bez ukośników w nazwie pliku** (zlecenie 263, LAB-EL LB-706B, nr ewid.:
+  DNW/PP/007/WS): ukośnika nie da się wpisać w nazwę pliku, więc plik loggera nazywa się np.
+  `DNWPP007WS` — i krok 2 nie znajdował przyrządu w PZ (Strona 2 tylko z numerem z nazwy pliku, bez
+  wytwórcy i typu). Mapy PZ (`pz_dane.MapaNumerow`) przy braku dokładnego klucza szukają teraz po numerze
+  bez znaków (`/`, `-`, `.`, `_`); gdy taki klucz pasuje do dwóch różnych przyrządów — nie zgadują.
+  Ostrzeżenie „przyrząd z PZ bez pliku” też porównuje numery bez znaków (nr fabryczny i ewidencyjny).
+  Numer różny o JEDEN znak (`DNWPP006WS` przy `DNW/PP/007/WS` w PZ) nie jest dopasowywany — to może być
+  inny przyrząd klienta — ale log kroku 2 podpowiada: `[UWAGA] W PZ jest podobny numer: ...`.
 - **Krok 3: nazwy zakładek wg PZ zlecenia przyrządu** (protokół 247, komora CC, SV-1962 ze zlecenia 242):
   nazwy zakładek szły z punktów WSZYSTKICH PZ w folderze. Dla nastawy 22,9 / 81,5 najbliższy był 23/80
   z PZ 244, więc zakładka dostała nazwę „23, 80”, a punkt 23/85 zamówiony w PZ 242 — pustą zakładkę

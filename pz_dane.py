@@ -84,6 +84,89 @@ def normalizuj_serial(s):
     return re.sub(r'\s+', '', str(s)).strip().strip('.,;').upper()
 
 
+def klucz_bez_znakow(s):
+    """
+    'DNW/PP/007/WS' -> 'DNWPP007WS': sam numer, bez ukosnikow, myslnikow, kropek i '_'.
+    Ukosnika nie da sie wpisac w nazwe pliku, wiec plik loggera bywa nazwany 'DNWPP007WS'
+    albo 'DNW_PP_007_WS' (zlecenie 263).
+    """
+    return re.sub(r'[\W_]+', '', normalizuj_serial(s))
+
+
+_BRAK = object()
+
+
+class MapaNumerow(dict):
+    """
+    dict[normalizuj_serial(numer) -> wartosc] (mapy z wczytaj_pz, wczytaj_punkty_przyrzadow),
+    ktory przy braku klucza szuka jeszcze po numerze bez znakow (klucz_bez_znakow):
+    plik 'DNWPP007WS' trafia w przyrzad 'DNW/PP/007/WS'. Gdy taki luzny klucz pasuje do
+    dwoch roznych przyrzadow — nie zgadujemy, brak trafienia.
+    """
+
+    def _luzno(self, klucz):
+        k = klucz_bez_znakow(klucz)
+        if not k:
+            return _BRAK
+        trafienia = []
+        for kk, v in dict.items(self):
+            if klucz_bez_znakow(kk) == k and not any(v is t or v == t for t in trafienia):
+                trafienia.append(v)
+        return trafienia[0] if len(trafienia) == 1 else _BRAK
+
+    def __missing__(self, klucz):
+        v = self._luzno(klucz)
+        if v is _BRAK:
+            raise KeyError(klucz)
+        return v
+
+    def get(self, klucz, domyslna=None):
+        try:
+            return self[klucz]
+        except KeyError:
+            return domyslna
+
+    def __contains__(self, klucz):
+        return dict.__contains__(self, klucz) or self._luzno(klucz) is not _BRAK
+
+
+def _odleglosc_edycyjna(a, b, limit):
+    """Levenshtein z przerwaniem po przekroczeniu `limit` (wtedy zwraca limit + 1)."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    poprz = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        biez = [i]
+        for j, cb in enumerate(b, 1):
+            biez.append(min(poprz[j] + 1, biez[j - 1] + 1, poprz[j - 1] + (ca != cb)))
+        if min(biez) > limit:
+            return limit + 1
+        poprz = biez
+    return poprz[-1]
+
+
+def podobne_przyrzady(pz_mapa, serial, max_roznic=1):
+    """
+    Przyrzady z PZ, ktorych nr fabryczny albo ewidencyjny rozni sie od `serial` najwyzej
+    `max_roznic` znakami (bez znakow interpunkcyjnych). Tylko do PODPOWIEDZI w logu —
+    'DNWPP006WS' i 'DNW/PP/007/WS' moga byc dwoma roznymi przyrzadami tego samego klienta,
+    wiec takiego dopasowania nie robimy samodzielnie (zlecenie 263).
+    """
+    k = klucz_bez_znakow(serial)
+    if len(k) < 4 or not pz_mapa:
+        return []
+    wynik = []
+    for p in dict.values(pz_mapa):
+        if any(p is q for q in wynik):
+            continue
+        for numer in (getattr(p, "nr_fabr", ""), getattr(p, "nr_ewid", "")):
+            kn = klucz_bez_znakow(numer)
+            if kn and kn != k and _odleglosc_edycyjna(k, kn, max_roznic) <= max_roznic:
+                wynik.append(p)
+                break
+    return wynik
+
+
 # =============================================================================
 # NAZWY PLIKOW WYNIKOW (wspolne dla kroku 1 i 2)
 # =============================================================================
@@ -964,7 +1047,7 @@ def wczytaj_punkty_przyrzadow(folder_pz, zlecenia=None):
     sam przyrzad lezy tez w PZ innego zlecenia (ponowne wzorcowanie), wygrywaja punkty
     z biezacego. PZ innych zlecen zostaja jako zapas dla przyrzadow spoza nich.
     """
-    wynik = {}
+    wynik = MapaNumerow()
     if not _PDF_OK or not os.path.isdir(folder_pz):
         return wynik
     pasujace, pozostale = podziel_pz_wg_zlecen(pliki_pz(folder_pz), zlecenia)
@@ -1317,7 +1400,7 @@ def wczytaj_pz(folder_pz, zlecenia=None):
     w komorze, a nazwa TXT go pominela) nadal dostaje dane na Stronie 2 — ale przy
     tym samym numerze wygrywa PZ biezacego zlecenia.
     """
-    mapa, lista = {}, []
+    mapa, lista = MapaNumerow(), []
     if not _PDF_OK:
         print("  [PZ] Brak biblioteki 'pypdf' — pomijam dane z PZ.")
         return mapa, lista

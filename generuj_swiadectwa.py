@@ -310,7 +310,7 @@ def th_bloku(blok, dane_miesiaca):
 
 def mapa_pz():
     """PZ z folderu PZ kroku 3 oraz z folderu arkuszy (gdy PZ przeniesiono razem z nimi)."""
-    mapa = dict(A._pz_mapa_arkusze())
+    mapa = pz_dane.MapaNumerow(A._pz_mapa_arkusze())   # z dopasowaniem bez '/' i '-'
     if any(n.lower().endswith((".pdf", ".lnk")) and n.upper().startswith("PZ")
            for n in os.listdir(FOLDER_ARKUSZY)):
         mapa.update(pz_dane.wczytaj_pz(FOLDER_ARKUSZY)[0])

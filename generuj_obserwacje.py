@@ -3314,18 +3314,22 @@ def _ostrzez_o_brakujacych_plikach(pz_lista, uzyte):
     trafia ani na Strone 2, ani na Strone 3 — mowimy o tym wprost, bo w protokole
     po prostu brakuje wiersza (zlecenie 229: 12 przyrzadow w PZ, 11 plikow).
     """
+    # Plik bywa nazwany nr fabrycznym albo ewidencyjnym, a ukosnika w nazwie pliku nie ma
+    # ('DNWPP007WS' dla 'DNW/PP/007/WS') — porownujemy numery bez znakow.
     mamy = set()
     for wpis in uzyte:
         serial = str(wpis[0] or "")
-        mamy.add(pz_dane.normalizuj_serial(serial))
+        mamy.add(pz_dane.klucz_bez_znakow(serial))
         if serial.split():
-            mamy.add(pz_dane.normalizuj_serial(serial.split()[0]))
+            mamy.add(pz_dane.klucz_bez_znakow(serial.split()[0]))
+    mamy.discard("")
     brak, widziane = [], set()
     for p in pz_lista:
         if not getattr(p, 'komora', False) or not p.nr_fabr:
             continue
         klucz = pz_dane.normalizuj_serial(p.nr_fabr)
-        if klucz in mamy or klucz in widziane:
+        if (klucz in widziane or pz_dane.klucz_bez_znakow(p.nr_fabr) in mamy
+                or pz_dane.klucz_bez_znakow(p.nr_ewid) in mamy):
             continue
         widziane.add(klucz)
         brak.append(p)
@@ -3404,6 +3408,12 @@ def wypelnij_strone2_z_pz(ws2, uzyte, pz_mapa, zest, nr_zlecenia=""):
             print(f"    wiersz {w}: brak dopasowania w PZ (serial '{serial}') — "
                   f"wpisano nr fabryczny i rozdzielczosc z danych "
                   f"(K={t_res} L={rh_res}); producenta i typ uzupelnij recznie.")
+            for p in pz_dane.podobne_przyrzady(pz_mapa, serial):
+                print(f"    [UWAGA] W PZ jest podobny numer: nr fabr. {p.nr_fabr}"
+                      f"{', nr ewid. ' + p.nr_ewid if p.nr_ewid else ''} (zlecenie "
+                      f"{p.nr_zlecenia}) — rozni sie od pliku '{serial}' jednym znakiem. "
+                      f"Jesli to ten przyrzad, popraw nazwe pliku (albo PZ) i uruchom "
+                      f"kroki 1-2 ponownie.")
             continue
 
         # Rozdzielczosc: Zestawienie -> fallback z danych
