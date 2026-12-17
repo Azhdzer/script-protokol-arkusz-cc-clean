@@ -53,6 +53,19 @@ def zasob(rel):
     return os.path.join(_BUNDLE, rel)
 
 
+def numer_pomiaru_z_nazwy_txt(nazwa):
+    """
+    Numer pomiaru z nazwy TXT, jak generuj_obserwacje.parse_measurement_id (panel nie
+    importuje skryptow krokow): '2026-12-11 13.13_263.txt' -> '263',
+    '243_LA_TH_2026-12-15 13.16.txt' -> '243' (OdczytTH 2.13). None, gdy uklad nieznany.
+    """
+    base = os.path.splitext(os.path.basename(str(nazwa)))[0]
+    m = (re.match(r"\s*(.+?)_LA_[A-Z]+_?\d{4}-\d{2}-\d{2}[ _]\d{2}\.\d{2}(?:\.\d{2})?\b",
+                  base, re.I)
+         or re.search(r"\d{4}-\d{2}-\d{2} \d{2}\.\d{2}[ _](.+)", base))
+    return m.group(1).strip() if m else None
+
+
 # Kroki uruchamialne: klucz -> (etykieta, worker CC_WORKER, plik skryptu)
 URUCHAMIALNE = {
     "analiza": ("1 · Analiza logow",  "analiza",    "analizuj_excele.py"),
@@ -1077,10 +1090,10 @@ class Okno(QMainWindow):
         txt = self.lista_txt.zaznaczone() if hasattr(self, "lista_txt") else []
         if not txt:
             return []
-        m = re.search(r"\d{4}-\d{2}-\d{2} \d{2}\.\d{2}[ _](.+)", os.path.splitext(txt[0])[0])
-        if not m:
+        numer = numer_pomiaru_z_nazwy_txt(txt[0])
+        if not numer:
             return []
-        prefiks = f"{m.group(1)}_LA_TH_"
+        prefiks = f"{numer}_LA_TH_"
         try:
             nazwy = sorted(os.listdir(self.folder))
         except OSError:

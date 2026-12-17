@@ -236,13 +236,57 @@ FILL_WARN_LIGHT = PatternFill(fill_type='solid', fgColor='FCE4D6')  # jasny poma
 FILL_WARN_DARK  = PatternFill(fill_type='solid', fgColor='F4B183')  # pomaranczowy (reprezentanci)
 
 
+_RE_TXT_DATA_PRZED = re.compile(r'\d{4}-\d{2}-\d{2} \d{2}\.\d{2}[ _](.+)')
+# OdczytTH 2.13: numer zlecenia PRZED data — '243_LA_TH_2026-12-15 13.16'
+_RE_TXT_NUMER_PRZED = re.compile(
+    r'\s*(.+?)_LA_[A-Z]+_?\d{4}-\d{2}-\d{2}[ _]\d{2}\.\d{2}(?:\.\d{2})?\b', re.I)
+_RE_TXT_ZLECENIE = re.compile(r'^\s*"?Zlecenie\s*:\s*([^\t"\r\n]+)', re.I)
+_RE_TXT_DATA = re.compile(r'\d{4}-\d{2}-\d{2}[ _]\d{2}\.\d{2}')
+
+
 def parse_measurement_id(filename: str) -> str:
-    """Zwraca część nazwy pliku po 'YYYY-MM-DD HH.MM ' (np. '119_141_147_149_151_164')."""
+    """
+    Numer pomiaru z nazwy pliku TXT:
+      '2026-12-11 13.13_263.txt'              -> '263'      (OdczytTH do 2.12)
+      '2026-10-01 08.00 119_141_147.txt'      -> '119_141_147'
+      '243_LA_TH_2026-12-15 13.16.txt'        -> '243'      (OdczytTH 2.13)
+      '242, 265_LA_TH_2026-12-15 13.16.txt'   -> '242, 265'
+    """
     base = os.path.splitext(filename)[0]
-    m = re.search(r'\d{4}-\d{2}-\d{2} \d{2}\.\d{2}[ _](.+)', base)
+    # Najpierw uklad 2.13 — inaczej '243_LA_TH_2026-12-15 13.16 (2)' dawalo numer '(2)'.
+    m = _RE_TXT_NUMER_PRZED.match(base) or _RE_TXT_DATA_PRZED.search(base)
     if not m:
-        raise ValueError(f"Nierozpoznany format nazwy pliku: {filename!r}")
-    return m.group(1)
+        raise ValueError(f"Nierozpoznany format nazwy pliku: {filename!r} — oczekiwane "
+                         f"'RRRR-MM-DD GG.MM_<zlecenie>.txt' albo "
+                         f"'<zlecenie>_LA_TH_RRRR-MM-DD GG.MM.txt'")
+    return m.group(1).strip()
+
+
+def numer_pomiaru(path: str) -> str:
+    """
+    Numer pomiaru pliku TXT: z nazwy (parse_measurement_id), a gdy nazwa ma inny uklad —
+    z linii 'Zlecenie: 243' w naglowku pliku (OdczytTH zapisuje ja w kazdym pliku).
+    """
+    try:
+        return parse_measurement_id(os.path.basename(path))
+    except ValueError as blad:
+        try:
+            for linia in open_txt(path)[:5]:
+                m = _RE_TXT_ZLECENIE.match(linia)
+                if m and m.group(1).strip():
+                    print(f"  [TXT] Nazwa '{os.path.basename(path)}' bez numeru pomiaru w znanym "
+                          f"ukladzie — numer z naglowka pliku: {m.group(1).strip()}")
+                    return m.group(1).strip()
+        except OSError:
+            pass
+        raise blad
+
+
+def _klucz_chronologiczny_txt(path):
+    """Sortowanie TXT wg daty i godziny z nazwy — w obu ukladach nazw (patrz parse_measurement_id)."""
+    nazwa = os.path.basename(path).lower()
+    m = _RE_TXT_DATA.search(nazwa)
+    return (m.group(0).replace("_", " ") if m else "", nazwa)
 
 
 def open_txt(path: str):
@@ -1195,8 +1239,8 @@ def resolve_txt_files():
       2) lista TXT_FILENAMES    — jesli niepusta,
       3) pojedynczy TXT_FILENAME.
 
-    Nazwy wzgledne sa rozwiazywane wzgledem FOLDER. Sortowanie po nazwie pliku
-    daje kolejnosc chronologiczna (nazwa zaczyna sie od 'YYYY-MM-DD HH.MM').
+    Nazwy wzgledne sa rozwiazywane wzgledem FOLDER. Sortowanie po dacie i godzinie
+    z nazwy pliku ('YYYY-MM-DD HH.MM' na poczatku albo za '<zlecenie>_LA_TH_').
     """
     env = os.environ.get("OBS_TXT_FILES")
     if env:
@@ -1229,7 +1273,7 @@ def resolve_txt_files():
                 f"Nie znaleziono pliku TXT: '{n}'.\n  Dostepne pliki .txt:\n" + lista_txt)
         paths.append(p)
 
-    paths.sort(key=lambda p: os.path.basename(p).lower())
+    paths.sort(key=_klucz_chronologiczny_txt)
     return paths
 
 
@@ -1274,10 +1318,13 @@ def to_value(s: str):
     s = _ILLEGAL_CHARS_RE.sub('', str(s).strip())
     if not s:
         return None
-    try:
-        return datetime.datetime.strptime(s, '%Y-%m-%d %H:%M:%S')
-    except ValueError:
-        pass
+    if ':' in s:
+        # Data z godzina w kazdym ukladzie _DT_FORMATS — OdczytTH 2.13 pisze
+        # '15.12.2026 13:17' (wczesniej '2026-12-11 13:15:11'). Jako tekst w arkuszu
+        # obserwacji nie dawala wykresow punktow (os czasu przyjmuje tylko daty).
+        dt = _s_to_dt(s)
+        if dt is not None:
+            return dt
     try:
         return int(s)
     except ValueError:
@@ -4844,7 +4891,7 @@ def main_z_obserwacji():
             return 1
         if TXT_POPR:
             txt_files = sorted((_znajdz_txt(n) or os.path.join(FOLDER, n) for n in TXT_POPR),
-                               key=lambda p: os.path.basename(p).lower())
+                               key=_klucz_chronologiczny_txt)
         else:
             t0, t1 = zakres_czasu_obserwacji(obs_path)
             if t0 is None:
@@ -4865,7 +4912,7 @@ def main_z_obserwacji():
         file_type = detect_file_type(raw_lines)
     else:
         txt_files = resolve_txt_files()
-        measurement_id = parse_measurement_id(os.path.basename(txt_files[0]))
+        measurement_id = numer_pomiaru(txt_files[0])
         raw_lines = open_txt(txt_files[0])
         file_type = detect_file_type(raw_lines)
         obs_name = nazwa_obserwacji(measurement_id, file_type)
@@ -4990,7 +5037,7 @@ def _dodaj_wykresy_punktow(wb, ws, rows, rep_groups, file_type, kolumny):
 def main():
     txt_files = resolve_txt_files()
     first_name = os.path.basename(txt_files[0])
-    measurement_id = parse_measurement_id(first_name)
+    measurement_id = numer_pomiaru(txt_files[0])
 
     # Typ pliku i naglowek wyznaczamy z pierwszego pliku (przerwany pomiar to
     # ten sam typ i ten sam czujnik we wszystkich czesciach).

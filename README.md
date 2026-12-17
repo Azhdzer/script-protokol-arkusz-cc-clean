@@ -150,7 +150,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 |---|---:|---:|---|
 | `analizuj_excele.py` | 2026 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 104 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
-| `app_gui.py` | 1429 | 63 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
+| `app_gui.py` | 1442 | 64 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
 | `cc_config.py` | 828 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
 | `cc_excel.py` | 360 | 19 | wlasne instancje Excela: uruchomienie i PEWNE zamkniecie. |
 | `cc_kopia.py` | 57 | 2 | kopia zapasowa pliku PRZED jego nadpisaniem. |
@@ -159,14 +159,14 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5504 | 170 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5241 | 160 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5288 | 162 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1831 | 73 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1164 testów | 66 plików `test_*.py` (unittest) |
+| `testy/` | — | 1175 testów | 67 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1164 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1175 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,14 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: pliki TXT z OdczytTH 2.13** (`243_LA_TH_2026-12-15 13.16.txt`): numer zlecenia stoi teraz
+  PRZED datą, a krok 2 znał tylko `2026-12-11 13.13_263.txt` i przerywał się na „Nierozpoznany format
+  nazwy pliku”. Rozpoznawane są oba układy (także `242, 265_LA_TH_...` i kopie `... (2).txt`), a gdy
+  nazwa ma jeszcze inny układ — numer z linii `Zlecenie:` w nagłówku pliku. Kilka TXT sortowane po
+  dacie z nazwy w obu układach; panel tak samo rozpoznaje protokół do nadpisania. Treść 2.13 (tabulatory,
+  czas bez sekund `15.12.2026 13:17`, kanały przetwornika Ch001/Ch221/Ch222) czytała się dobrze —
+  kolumny idą po nagłówku — ale czas trafiał do arkusza obserwacji jako TEKST, przez co nie powstawały
+  wykresy punktów. `to_value` zamienia teraz na datę każdy układ z `_DT_FORMATS`.
 - **Krok 1: CSV z separatorem na końcu wiersza** (zlecenie 265, TFA Dostmann 30.3039.IT, plik
   `085153.csv`): wiersze danych kończą się `;`, a nagłówek nie — pandas robiła wtedy z kolumny czasu
   indeks i przesuwała resztę o jedną (w „Timestamp” lądowała temperatura), więc plik był pomijany jako
