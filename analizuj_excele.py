@@ -347,7 +347,7 @@ def read_csv_z_blokiem_opisowym(filepath):
                 continue
             try:
                 df = pd.read_csv(filepath, sep=sep, encoding=enc, skiprows=wiersz,
-                                 on_bad_lines='skip')
+                                 on_bad_lines='skip', index_col=False)
             except Exception:
                 continue
             if len(df.columns) >= 2 and find_cols(df.columns, TIME_KW):
@@ -391,12 +391,20 @@ def kolumny_czasu_z_datami(df, t_cols):
 
 
 def read_csv_robust(filepath):
-    """Try multiple separator + encoding combinations, return best DataFrame."""
+    """
+    Try multiple separator + encoding combinations, return best DataFrame.
+
+    index_col=False: wiersze danych bywaja zakonczone separatorem, ktorego nie ma w
+    naglowku ('...;"15.5";"---";' — TFA Dostmann 30.3039.IT, zlecenie 265, plik 085153).
+    Bez tego pandas robi z pierwszej kolumny (czasu) indeks i przesuwa reszte o jedna:
+    w 'Timestamp' laduje temperatura, czasu nie ma i plik byl pomijany jako pusty.
+    """
     best = None
     for enc in ('utf-8-sig', 'utf-8', 'cp1250', 'latin-1'):
         for sep in (';', ',', '\t', '|'):
             try:
-                df = pd.read_csv(filepath, sep=sep, encoding=enc, on_bad_lines='skip')
+                df = pd.read_csv(filepath, sep=sep, encoding=enc, on_bad_lines='skip',
+                                 index_col=False)
                 if len(df.columns) >= 2 and (best is None or len(df.columns) > len(best.columns)):
                     best = df
             except Exception:

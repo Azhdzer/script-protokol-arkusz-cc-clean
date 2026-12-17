@@ -53,7 +53,7 @@
 <section id="przeglad">
 <h2>Przegląd</h2>
 <!-- AUTO:statystyki -->
-<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 856</b><span>linii kodu</span></div><div class="stat"><b>777</b><span>funkcji</span></div><div class="stat"><b>111</b><span>ustawień w panelu</span></div><div class="stat"><b>1160</b><span>testów (65 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 14.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
+<div class="stats"><div class="stat"><b>18</b><span>modułów Python</span></div><div class="stat"><b>21 864</b><span>linii kodu</span></div><div class="stat"><b>777</b><span>funkcji</span></div><div class="stat"><b>111</b><span>ustawień w panelu</span></div><div class="stat"><b>1164</b><span>testów (66 plików)</span></div><div class="stat"><b>8</b><span>kroków obiegu</span></div></div><p class="muted small">Stan na 17.12.2026 (generowane z kodu: <code>aktualizuj_dokumentacje.py</code>).</p>
 <!-- /AUTO:statystyki -->
 <p>Python 3 + PySide6 (panel), openpyxl (zapis bez Excela), xlwings / pywin32 (Excel COM — przeliczanie formuł, linki,
 wstawianie wierszy), python-docx (świadectwa), pandas (parsery logów), pypdf (PZ). Jeden plik <code>ProtokolCC.exe</code> (PyInstaller).</p>
@@ -270,7 +270,7 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <h2>Moduły</h2>
 <!-- AUTO:moduly -->
 <table><thead><tr><th>Plik</th><th class="r">Linie</th><th class="r">Funkcje</th><th>Rola</th></tr></thead><tbody>
-<tr><td><code>analizuj_excele.py</code></td><td class='r'>2018</td><td class='r'>60</td><td>Universal Excel/CSV parser for temperature &amp; humidity data loggers.</td></tr>
+<tr><td><code>analizuj_excele.py</code></td><td class='r'>2026</td><td class='r'>60</td><td>Universal Excel/CSV parser for temperature &amp; humidity data loggers.</td></tr>
 <tr><td><code>app_entry.py</code></td><td class='r'>104</td><td class='r'>3</td><td>punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe).</td></tr>
 <tr><td><code>app_gui.py</code></td><td class='r'>1429</td><td class='r'>63</td><td>panel sterujacy calym obiegiem wzorcowania (PySide6).</td></tr>
 <tr><td><code>cc_config.py</code></td><td class='r'>828</td><td class='r'>16</td><td>jedno zrodlo prawdy o ustawieniach calego obiegu.</td></tr>
@@ -296,7 +296,7 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <h2>Spis funkcji</h2>
 <p class="muted small">Numer linii, nazwa, pierwsza linia opisu (docstring). Kliknij moduł, żeby rozwinąć.</p>
 <!-- AUTO:funkcje -->
-<details><summary><code>analizuj_excele.py</code> — 60 funkcji, 2018 linii <span class='muted'>· Universal Excel/CSV parser for temperature &amp; humidity data loggers.</span></summary>
+<details><summary><code>analizuj_excele.py</code> — 60 funkcji, 2026 linii <span class='muted'>· Universal Excel/CSV parser for temperature &amp; humidity data loggers.</span></summary>
 <table class="fn"><tbody>
 <tr><td class='r muted'>64</td><td><code>_ek</code></td><td></td></tr>
 <tr><td class='r muted'>82</td><td><code>_mapa_pz</code></td><td>Przyrzady z PZ (wczytywane raz, przy pierwszym zapisie wyniku).</td></tr>
@@ -313,51 +313,51 @@ Szablony i pliki robocze leżą obok exe w folderze roboczym, nie w środku. Skr
 <tr><td class='r muted'>360</td><td><code>pierwsza_kolumna_z_liczbami</code></td><td>Pierwsza z dopasowanych kolumn, ktora naprawde zawiera liczby.</td></tr>
 <tr><td class='r muted'>380</td><td><code>kolumny_czasu_z_datami</code></td><td>Odsiewa kolumny czasu, w ktorych nie da sie odczytac ani jednej daty.</td></tr>
 <tr><td class='r muted'>393</td><td><code>read_csv_robust</code></td><td>Try multiple separator + encoding combinations, return best DataFrame.</td></tr>
-<tr><td class='r muted'>417</td><td><code>_id_przyrzadu_z_arkusza</code></td><td>Szuka identyfikatora przyrzadu w naglowku arkusza i zwraca go w postaci pasujacej</td></tr>
-<tr><td class='r muted'>444</td><td><code>_na_datetime_auto</code></td><td>Konwersja czasu z AUTOMATYCZNYM rozpoznaniem &#x27;DD/MM&#x27; vs &#x27;MM/DD&#x27;.</td></tr>
-<tr><td class='r muted'>475</td><td><code>_ocena</code></td><td>(liczba_bledow, nieregularnosc) — mniej = lepiej.</td></tr>
-<tr><td class='r muted'>513</td><td><code>kolor_naglowka</code></td><td>Tlo naglowka dobrane po jego tresci (dwujezycznie, jak reszta parserow).</td></tr>
-<tr><td class='r muted'>525</td><td><code>sformatuj_arkusz_wynikow</code></td><td>Nadaje arkuszowi wyglad tabeli: pogrubiony i wysrodkowany naglowek na szarym</td></tr>
-<tr><td class='r muted'>572</td><td><code>_zapisz_z_formatem</code></td><td>Zapis DataFrame do .xlsx razem z formatowaniem tabeli.</td></tr>
-<tr><td class='r muted'>580</td><td><code>save_result</code></td><td>Standardize and save output Excel file.</td></tr>
-<tr><td class='r muted'>611</td><td><code>sniff_format</code></td><td>Detect file format from first 1 KB of raw content.</td></tr>
-<tr><td class='r muted'>668</td><td><code>parse_rotronic_hw4</code></td><td>Rotronic HW4 - INI-style text masquerading as .xls.</td></tr>
-<tr><td class='r muted'>722</td><td><code>parse_almemo</code></td><td>ALMEMO - Excel with repeated metadata blocks; filter rows by datetime in col 0.</td></tr>
-<tr><td class='r muted'>766</td><td><code>_wiersz_tabeli_tempmate</code></td><td>Indeks wiersza naglowka &#x27;No. | Time | Temperature°C&#x27; w raporcie Tempmate M1 (.xls)</td></tr>
-<tr><td class='r muted'>782</td><td><code>_parse_tempmate_sheet</code></td><td>Raport Tempmate M1: nazwa wyniku z &#x27;Serial Number&#x27;, jak dla innych loggerow.</td></tr>
-<tr><td class='r muted'>819</td><td><code>_parse_elogvis_sheet</code></td><td>Core ElogVis parser given a raw DataFrame.</td></tr>
-<tr><td class='r muted'>856</td><td><code>_parse_comet_tfa_sheet</code></td><td>Core Comet/TFA parser given a raw DataFrame (all data in col 0 as packed string).</td></tr>
-<tr><td class='r muted'>882</td><td><code>parse_hobo</code></td><td>HOBO CSV - skip title row, detect columns by keyword.</td></tr>
-<tr><td class='r muted'>911</td><td><code>parse_aranet</code></td><td>Aranet multi-sensor CSV - one output file per sensor.</td></tr>
-<tr><td class='r muted'>979</td><td><code>parse_csv_generic</code></td><td>Generic CSV - smart separator/encoding detection + keyword column mapping.</td></tr>
-<tr><td class='r muted'>995</td><td><code>zapisz_tabele_tekstowa</code></td><td>Tabela z naglowkiem (czas / temperatura / wilgotnosc) -&gt; plik wynikow.</td></tr>
-<tr><td class='r muted'>1049</td><td><code>rozpakuj_csv_z_kolumny</code></td><td>Rozkłada CSV wpisany w jedna kolumne arkusza na tabele z naglowkiem.</td></tr>
-<tr><td class='r muted'>1081</td><td><code>_sama_data</code></td><td>Data bez godziny (datetime o polnocy, date albo tekst &#x27;RRRR-MM-DD&#x27;).</td></tr>
-<tr><td class='r muted'>1090</td><td><code>_sama_godzina</code></td><td></td></tr>
-<tr><td class='r muted'>1096</td><td><code>_nazwy_ze_spakowanego_naglowka</code></td><td>&#x27;Time,Temp/℃,RH/%&#x27; w jednej komorce -&gt; [&#x27;Time&#x27;, &#x27;Temp/℃&#x27;, &#x27;RH/%&#x27;] albo None.</td></tr>
-<tr><td class='r muted'>1105</td><td><code>scal_rozdzielona_date_i_godzine</code></td><td>Wyrownuje naglowek eksportu Milesight rozbitego recznie &#x27;Tekstem jako kolumny&#x27;.</td></tr>
-<tr><td class='r muted'>1148</td><td><code>_tekst_daty</code></td><td></td></tr>
-<tr><td class='r muted'>1163</td><td><code>bloki_przyrzadow_obok_siebie</code></td><td>Kilka przyrzadow OBOK SIEBIE na jednym arkuszu — raport Efento &#x27;Wzorcowanie</td></tr>
-<tr><td class='r muted'>1192</td><td><code>_litera_kolumny</code></td><td>0 -&gt; &#x27;A&#x27;, 25 -&gt; &#x27;Z&#x27;, 26 -&gt; &#x27;AA&#x27; (do komunikatow w logu).</td></tr>
-<tr><td class='r muted'>1202</td><td><code>_zapisz_tabele_przyrzadu</code></td><td>Tabela JEDNEGO przyrzadu (naglowek juz jako nazwy kolumn) -&gt; plik wynikow.</td></tr>
-<tr><td class='r muted'>1245</td><td><code>parse_excel_inspect</code></td><td>Excel file: auto-detect sub-format per sheet.</td></tr>
-<tr><td class='r muted'>1384</td><td><code>parse_comet_txt</code></td><td>Comet/TFA text export (.txt) — two sub-formats after a metadata header block:</td></tr>
-<tr><td class='r muted'>1442</td><td><code>_licz_liczby</code></td><td>Ile wartosci w kolumnie da sie odczytac jako liczbe (z przecinkiem tez).</td></tr>
-<tr><td class='r muted'>1449</td><td><code>_dominujaca_jednostka</code></td><td>Jednostka kolumny — o ile kolumna JEST kolumna jednostki: ten sam krotki,</td></tr>
-<tr><td class='r muted'>1465</td><td><code>_kolumny_wg_jednostek</code></td><td>Uklad &#x27;wartosc + jednostka obok&#x27;. Logger zapisuje kanaly ogolnie, wiec nazwa</td></tr>
-<tr><td class='r muted'>1500</td><td><code>_best_numeric_col</code></td><td>Spośród podanych kolumn zwróć (nazwa, liczba_wartości) tej z największą liczbą</td></tr>
-<tr><td class='r muted'>1515</td><td><code>parse_txt_generic</code></td><td>Generyczny .txt z separatorem (np. log termostatu xTHERM przez COM:</td></tr>
-<tr><td class='r muted'>1582</td><td><code>_find_col</code></td><td>Znajdź kolumnę po dokładnej nazwie (lub zawieraniu), bez względu na wielkość liter.</td></tr>
-<tr><td class='r muted'>1598</td><td><code>_save_xtherm</code></td><td>Zapis wyniku termostatu xTHERM: dwie kolumny temperatury (wewn. + zewn.)</td></tr>
-<tr><td class='r muted'>1606</td><td><code>_col</code></td><td></td></tr>
-<tr><td class='r muted'>1636</td><td><code>parse_xtherm_com</code></td><td>Termostat xTHERM (log przez COM, naglowek &#x27;czas odbioru;...&#x27;).</td></tr>
-<tr><td class='r muted'>1667</td><td><code>parse_pdf_logger</code></td><td>Raporty PDF loggerow temperatury/wilgotnosci (np. tempmate. Data Report).</td></tr>
-<tr><td class='r muted'>1721</td><td><code>parse_putty</code></td><td>Log z terminala PuTTY z czujnika P/T/RH (Vaisala i pokrewne). Linie danych maja</td></tr>
-<tr><td class='r muted'>1779</td><td><code>parse_multimetr_przetworniki</code></td><td>Eksport multimetru z wyjsciami PRZETWORNIKOW (zlecenie 230: 1586A, kolumny</td></tr>
-<tr><td class='r muted'>1832</td><td><code>process_file</code></td><td></td></tr>
-<tr><td class='r muted'>1851</td><td><code>_glowna_sesja</code></td><td>Zwraca NAJDLUZSZY ciagly blok pomiarow z ramki `d` (posortowanej po &#x27;Czas&#x27;).</td></tr>
-<tr><td class='r muted'>1874</td><td><code>zbuduj_zestawienie</code></td><td>Laczy pomiary WSZYSTKICH przetworzonych przyrzadow w jeden plik, wyrownane po czasie:</td></tr>
-<tr><td class='r muted'>1948</td><td><code>main</code></td><td></td></tr>
+<tr><td class='r muted'>425</td><td><code>_id_przyrzadu_z_arkusza</code></td><td>Szuka identyfikatora przyrzadu w naglowku arkusza i zwraca go w postaci pasujacej</td></tr>
+<tr><td class='r muted'>452</td><td><code>_na_datetime_auto</code></td><td>Konwersja czasu z AUTOMATYCZNYM rozpoznaniem &#x27;DD/MM&#x27; vs &#x27;MM/DD&#x27;.</td></tr>
+<tr><td class='r muted'>483</td><td><code>_ocena</code></td><td>(liczba_bledow, nieregularnosc) — mniej = lepiej.</td></tr>
+<tr><td class='r muted'>521</td><td><code>kolor_naglowka</code></td><td>Tlo naglowka dobrane po jego tresci (dwujezycznie, jak reszta parserow).</td></tr>
+<tr><td class='r muted'>533</td><td><code>sformatuj_arkusz_wynikow</code></td><td>Nadaje arkuszowi wyglad tabeli: pogrubiony i wysrodkowany naglowek na szarym</td></tr>
+<tr><td class='r muted'>580</td><td><code>_zapisz_z_formatem</code></td><td>Zapis DataFrame do .xlsx razem z formatowaniem tabeli.</td></tr>
+<tr><td class='r muted'>588</td><td><code>save_result</code></td><td>Standardize and save output Excel file.</td></tr>
+<tr><td class='r muted'>619</td><td><code>sniff_format</code></td><td>Detect file format from first 1 KB of raw content.</td></tr>
+<tr><td class='r muted'>676</td><td><code>parse_rotronic_hw4</code></td><td>Rotronic HW4 - INI-style text masquerading as .xls.</td></tr>
+<tr><td class='r muted'>730</td><td><code>parse_almemo</code></td><td>ALMEMO - Excel with repeated metadata blocks; filter rows by datetime in col 0.</td></tr>
+<tr><td class='r muted'>774</td><td><code>_wiersz_tabeli_tempmate</code></td><td>Indeks wiersza naglowka &#x27;No. | Time | Temperature°C&#x27; w raporcie Tempmate M1 (.xls)</td></tr>
+<tr><td class='r muted'>790</td><td><code>_parse_tempmate_sheet</code></td><td>Raport Tempmate M1: nazwa wyniku z &#x27;Serial Number&#x27;, jak dla innych loggerow.</td></tr>
+<tr><td class='r muted'>827</td><td><code>_parse_elogvis_sheet</code></td><td>Core ElogVis parser given a raw DataFrame.</td></tr>
+<tr><td class='r muted'>864</td><td><code>_parse_comet_tfa_sheet</code></td><td>Core Comet/TFA parser given a raw DataFrame (all data in col 0 as packed string).</td></tr>
+<tr><td class='r muted'>890</td><td><code>parse_hobo</code></td><td>HOBO CSV - skip title row, detect columns by keyword.</td></tr>
+<tr><td class='r muted'>919</td><td><code>parse_aranet</code></td><td>Aranet multi-sensor CSV - one output file per sensor.</td></tr>
+<tr><td class='r muted'>987</td><td><code>parse_csv_generic</code></td><td>Generic CSV - smart separator/encoding detection + keyword column mapping.</td></tr>
+<tr><td class='r muted'>1003</td><td><code>zapisz_tabele_tekstowa</code></td><td>Tabela z naglowkiem (czas / temperatura / wilgotnosc) -&gt; plik wynikow.</td></tr>
+<tr><td class='r muted'>1057</td><td><code>rozpakuj_csv_z_kolumny</code></td><td>Rozkłada CSV wpisany w jedna kolumne arkusza na tabele z naglowkiem.</td></tr>
+<tr><td class='r muted'>1089</td><td><code>_sama_data</code></td><td>Data bez godziny (datetime o polnocy, date albo tekst &#x27;RRRR-MM-DD&#x27;).</td></tr>
+<tr><td class='r muted'>1098</td><td><code>_sama_godzina</code></td><td></td></tr>
+<tr><td class='r muted'>1104</td><td><code>_nazwy_ze_spakowanego_naglowka</code></td><td>&#x27;Time,Temp/℃,RH/%&#x27; w jednej komorce -&gt; [&#x27;Time&#x27;, &#x27;Temp/℃&#x27;, &#x27;RH/%&#x27;] albo None.</td></tr>
+<tr><td class='r muted'>1113</td><td><code>scal_rozdzielona_date_i_godzine</code></td><td>Wyrownuje naglowek eksportu Milesight rozbitego recznie &#x27;Tekstem jako kolumny&#x27;.</td></tr>
+<tr><td class='r muted'>1156</td><td><code>_tekst_daty</code></td><td></td></tr>
+<tr><td class='r muted'>1171</td><td><code>bloki_przyrzadow_obok_siebie</code></td><td>Kilka przyrzadow OBOK SIEBIE na jednym arkuszu — raport Efento &#x27;Wzorcowanie</td></tr>
+<tr><td class='r muted'>1200</td><td><code>_litera_kolumny</code></td><td>0 -&gt; &#x27;A&#x27;, 25 -&gt; &#x27;Z&#x27;, 26 -&gt; &#x27;AA&#x27; (do komunikatow w logu).</td></tr>
+<tr><td class='r muted'>1210</td><td><code>_zapisz_tabele_przyrzadu</code></td><td>Tabela JEDNEGO przyrzadu (naglowek juz jako nazwy kolumn) -&gt; plik wynikow.</td></tr>
+<tr><td class='r muted'>1253</td><td><code>parse_excel_inspect</code></td><td>Excel file: auto-detect sub-format per sheet.</td></tr>
+<tr><td class='r muted'>1392</td><td><code>parse_comet_txt</code></td><td>Comet/TFA text export (.txt) — two sub-formats after a metadata header block:</td></tr>
+<tr><td class='r muted'>1450</td><td><code>_licz_liczby</code></td><td>Ile wartosci w kolumnie da sie odczytac jako liczbe (z przecinkiem tez).</td></tr>
+<tr><td class='r muted'>1457</td><td><code>_dominujaca_jednostka</code></td><td>Jednostka kolumny — o ile kolumna JEST kolumna jednostki: ten sam krotki,</td></tr>
+<tr><td class='r muted'>1473</td><td><code>_kolumny_wg_jednostek</code></td><td>Uklad &#x27;wartosc + jednostka obok&#x27;. Logger zapisuje kanaly ogolnie, wiec nazwa</td></tr>
+<tr><td class='r muted'>1508</td><td><code>_best_numeric_col</code></td><td>Spośród podanych kolumn zwróć (nazwa, liczba_wartości) tej z największą liczbą</td></tr>
+<tr><td class='r muted'>1523</td><td><code>parse_txt_generic</code></td><td>Generyczny .txt z separatorem (np. log termostatu xTHERM przez COM:</td></tr>
+<tr><td class='r muted'>1590</td><td><code>_find_col</code></td><td>Znajdź kolumnę po dokładnej nazwie (lub zawieraniu), bez względu na wielkość liter.</td></tr>
+<tr><td class='r muted'>1606</td><td><code>_save_xtherm</code></td><td>Zapis wyniku termostatu xTHERM: dwie kolumny temperatury (wewn. + zewn.)</td></tr>
+<tr><td class='r muted'>1614</td><td><code>_col</code></td><td></td></tr>
+<tr><td class='r muted'>1644</td><td><code>parse_xtherm_com</code></td><td>Termostat xTHERM (log przez COM, naglowek &#x27;czas odbioru;...&#x27;).</td></tr>
+<tr><td class='r muted'>1675</td><td><code>parse_pdf_logger</code></td><td>Raporty PDF loggerow temperatury/wilgotnosci (np. tempmate. Data Report).</td></tr>
+<tr><td class='r muted'>1729</td><td><code>parse_putty</code></td><td>Log z terminala PuTTY z czujnika P/T/RH (Vaisala i pokrewne). Linie danych maja</td></tr>
+<tr><td class='r muted'>1787</td><td><code>parse_multimetr_przetworniki</code></td><td>Eksport multimetru z wyjsciami PRZETWORNIKOW (zlecenie 230: 1586A, kolumny</td></tr>
+<tr><td class='r muted'>1840</td><td><code>process_file</code></td><td></td></tr>
+<tr><td class='r muted'>1859</td><td><code>_glowna_sesja</code></td><td>Zwraca NAJDLUZSZY ciagly blok pomiarow z ramki `d` (posortowanej po &#x27;Czas&#x27;).</td></tr>
+<tr><td class='r muted'>1882</td><td><code>zbuduj_zestawienie</code></td><td>Laczy pomiary WSZYSTKICH przetworzonych przyrzadow w jeden plik, wyrownane po czasie:</td></tr>
+<tr><td class='r muted'>1956</td><td><code>main</code></td><td></td></tr>
 </tbody></table></details>
 <details><summary><code>app_entry.py</code> — 3 funkcji, 104 linii <span class='muted'>· punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe).</span></summary>
 <table class="fn"><tbody>
