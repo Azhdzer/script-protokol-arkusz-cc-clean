@@ -700,7 +700,8 @@ def uklad_srodowiskowe(wartosci):
     """
     Adresy komorek arkusza 'Srodowiskowe' (Wzory.xls) znalezione po ETYKIETACH.
 
-    Wzory.xls z 16.12.2026 przesunal caly blok o 18 wierszy (nowe przyrzady wyzej):
+    Wzory.xls z 16.12.2026 przesunal caly blok o 18 wierszy (nowe przyrzady wyzej) i chroni
+    arkusz — komorki wejsciowe sa jednak odblokowane, wiec ochrony nie zdejmujemy:
     dane od B133 (bylo B115), pomieszczenie G134 (G116), wyniki L155/N155 (L137/N137) —
     stale adresy wpisywaly T/H w scalona komorke i swiadectwa dostawaly '(— ÷ —)'.
     `wartosci` — wiersze A1:P.. (lista list). Szukane: 'DANE Z POMIAROW' (kolumna B;
@@ -753,20 +754,9 @@ def _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb=None):
         print("    [UWAGA] Brak arkusza 'Srodowiskowe' w Wzory.xls.")
         return None
 
-    # Wzory.xls z 16.12.2026 ma arkusz 'Srodowiskowe' CHRONIONY — wpis T/H konczyl sie
-    # 'Komorka ... jest w arkuszu chronionym' i swiadectwa dostawaly '(— ÷ —)'. Ochrone
-    # zdejmujemy tylko na czas obliczen, w naszej instancji Excela; Wzory.xls nie jest
-    # zapisywany (plik tylko do odczytu), a ochrona wraca w finally.
-    chroniony = False
-    try:
-        chroniony = bool(ws_env.api.ProtectContents)
-        if chroniony:
-            ws_env.api.Unprotect()
-    except Exception as e:
-        print(f"    [UWAGA] Arkusz 'Srodowiskowe' w Wzory.xls jest chroniony HASLEM — nie da sie "
-              f"policzyc warunkow srodowiskowych ({e}). Popros o wersje bez hasla.")
-        return None
-
+    # Arkusz bywa chroniony (Wzory.xls z 16.12.2026) — ochrony NIE zdejmujemy: komorki
+    # wejsciowe (dane T/RH, pomieszczenie, przyrzad) sa odblokowane, a wyniki to formuly
+    # tylko do odczytu. Trzeba jedynie trafic w wlasciwe adresy (uklad_srodowiskowe).
     u = uklad_srodowiskowe(ws_env.range(f"A1:P{_ZAKRES_SZUKANIA_UKLADU}").value)
     if u["z_etykiet"]:
         print(f"    [Srodowisko] Wzory.xls: dane od B{u['wiersz_danych']}, pomieszczenie "
@@ -821,11 +811,6 @@ def _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb=None):
                 ws_env.range(zakres_c).value = c_orig
         except Exception:
             pass
-        if chroniony:
-            try:
-                ws_env.api.Protect()
-            except Exception:
-                pass
 
     return zakresy
 

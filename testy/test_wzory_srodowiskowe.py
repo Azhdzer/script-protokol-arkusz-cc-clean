@@ -2,7 +2,7 @@
 """
 Warunki srodowiskowe w swiadectwie: arkusz 'Srodowiskowe' w Wzory.xls.
 
-Wzory.xls z 16.12.2026: arkusz chroniony, a caly blok obliczen przesuniety o 18 wierszy
+Wzory.xls z 16.12.2026: arkusz chroniony (komorki wejsciowe odblokowane), a caly blok obliczen przesuniety o 18 wierszy
 w dol (dane od B133 zamiast B115, wyniki L155/N155 zamiast L137/N137). Stale adresy
 konczyly sie bledem (arkusz chroniony, potem 'scalona komorka') i swiadectwa 242/264
 dostaly 'Temperatura otoczenia: (— ÷ —) °C'. Adresy szukamy teraz po etykietach.
