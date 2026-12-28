@@ -86,6 +86,7 @@ KONTRAKT = {
         ("OBS_SUSZ_RH_MAX", "m.SUSZENIE_RH_MAX",      "44.0", "44.0", "50.0"),
         # --- punkty z PZ ---
         ("OBS_PZ_PUNKTY",    "m.WYBIERAJ_PUNKTY_WG_PZ", "0", "False", "True"),
+        ("OBS_WSZYSTKIE_PUNKTY", "m.WSZYSTKIE_PUNKTY", "0", "False", "True"),
         ("OBS_TOL_PUNKT_T",  "m.TOL_PUNKT_T",  "2.5", "2.5", "1.5"),
         ("OBS_TOL_PUNKT_RH", "m.TOL_PUNKT_RH", "6.0", "6.0", "4.0"),
         # --- dopasowanie wynikow ---

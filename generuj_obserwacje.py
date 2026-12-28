@@ -134,6 +134,11 @@ SUSZENIE_RH_MAX   = C.liczba("OBS_SUSZ_RH_MAX", 50.0)  # max RH [%] — ponizej 
 # a reszte pomijamy. Ponizsze tolerancje dopasowuja nastawy komory do wartosci z PZ
 # (np. PZ '25 C / 30 %' -> nastawa komory 25,0 / 28,0).
 WYBIERAJ_PUNKTY_WG_PZ = C.flaga("OBS_PZ_PUNKTY", True)
+# Wszystkie punkty wsadu, nie po jednym na punkt z PZ (zlecenie 242/262, 17-21.12: zakres
+# przejechany dwa razy — 23/10, 30, 60, 84,5, 60 i drugi raz 23/15, 60, 84,5, 60, potem
+# 10 i 35 °C; protokol mial 6 z 11 punktow, a przyrzady ze zdjec bywaja odczytane tylko
+# w niektorych przejsciach). Pomijane tylko suszenie (_indeksy_suszenia).
+WSZYSTKIE_PUNKTY = C.flaga("OBS_WSZYSTKIE_PUNKTY", True)
 TOL_PUNKT_T  = C.liczba("OBS_TOL_PUNKT_T", 1.5)    # [st.C] dopuszczalna roznica nastawy od punktu z PZ
 TOL_PUNKT_RH = C.liczba("OBS_TOL_PUNKT_RH", 4.0)   # [%RH]  dopuszczalna roznica nastawy od punktu z PZ
 
@@ -2319,6 +2324,171 @@ def okna_suszenia(data, windows, tol_t=None):
     return suszenie
 
 
+def _indeksy_suszenia(data, windows, powtorzenie_tylko_na_koncu=False, log=True):
+    """
+    Indeksy okien bedacych SUSZENIEM (T w SUSZENIE_T_ZAKRES, 0 < RH <= SUSZENIE_RH_MAX):
+      * pierwsze okno po powrocie z histerezy (23/60 -> 23/85 -> 23/60 -> [suszenie])
+        albo po punkcie tylko-temperatura (RH = 0),
+      * powtorzona para (T, RH) — z `powtorzenie_tylko_na_koncu` tylko w OSTATNIM oknie
+        pliku (postoj komory po pomiarze). Drugie przejscie zakresu (23/15, 60, 85, 60 po
+        pierwszym) to punkty, nie suszenie — tryb WSZYSTKIE_PUNKTY.
+
+    Histereza: (T, RH) pojawia sie ponownie, a miedzy wystapieniami byl segment o tej
+    samej T (tolerancja < 1 °C — poprawka czujnika) i innej RH.
+    """
+    def _t_key(t_val, t_map):
+        for k in t_map:
+            if abs(k - t_val) < 1.0:
+                return k
+        return t_val
+
+    t_min, t_max = SUSZENIE_T_ZAKRES
+    if powtorzenie_tylko_na_koncu:
+        return _indeksy_suszenia_po_kolei(data, windows, _t_key, log)
+
+    last_rh_for_t, seen_tr, post_histereza = {}, set(), set()
+    for i, (si, _) in enumerate(windows):
+        b, c = data[si][1], data[si][2]
+        t = round(b, 1) if b is not None else None
+        rh = round(c, 1) if c is not None else None
+        if t is None or rh is None:
+            continue
+        if rh == 0:
+            if i + 1 < len(windows):
+                post_histereza.add(i + 1)
+            if log:
+                print(f"  [TYLKO-TEMP] T~{t} RH=0 (seg {i+1}), nastepny seg {i+2} jest po-suszeniowy")
+        tk = _t_key(t, last_rh_for_t)
+        prev_rh = last_rh_for_t.get(tk)
+        if (tk, rh) in seen_tr and prev_rh is not None and prev_rh != rh:
+            if i + 1 < len(windows):
+                post_histereza.add(i + 1)
+            if log:
+                print(f"  [HISTEREZA] T~{tk}: ...-> {prev_rh} -> {rh} (seg {i+1}), "
+                      f"nastepny seg {i+2} jest po-histerezowy")
+        seen_tr.add((tk, rh))
+        last_rh_for_t[tk] = rh
+
+    seen_bc, suszenie = set(), set()
+    for idx, (start_idx, _end_idx) in enumerate(windows):
+        b, c = data[start_idx][1], data[start_idx][2]
+        bc = (round(b, 1) if b is not None else None, round(c, 1) if c is not None else None)
+        powtorzenie = bc in seen_bc and (not powtorzenie_tylko_na_koncu or idx == len(windows) - 1)
+        if (b is not None and c is not None and c > 0 and t_min <= b <= t_max
+                and c <= SUSZENIE_RH_MAX and (powtorzenie or idx in post_histereza)):
+            suszenie.add(idx)
+            if log:
+                reason = 'po-histereza' if idx in post_histereza and bc not in seen_bc else 'powtorzenie'
+                print(f"  [SUSZENIE/{reason}] Pomijam segment T={b} RH={c}  (start: {data[start_idx][0]})")
+        seen_bc.add(bc)
+    return suszenie
+
+
+def _indeksy_suszenia_po_kolei(data, windows, _t_key, log=True):
+    """
+    Suszenie w trybie WSZYSTKIE_PUNKTY, okno po oknie:
+      * histereza = powrot W DOL do pary (T, RH), ktora juz byla, z wyzszej wilgotnosci
+        (23/60 -> 23/85 -> 23/60); okno zaraz po niej w strefie suszenia to suszenie,
+      * samo suszenie nie jest histereza — zlecenie 242/262: suszenie 23/10 po pierwszym
+        przejsciu 'wracalo' do 23/10 z poczatku pliku i gubilo nastepny punkt 23/15,
+      * po punkcie tylko-temperatura (RH = 0) tak samo,
+      * ostatnie okno pliku powtarzajace pare (T, RH) w strefie suszenia — postoj.
+    """
+    t_min, t_max = SUSZENIE_T_ZAKRES
+    last_rh_for_t, seen_tr, seen_bc, suszenie = {}, set(), set(), set()
+    nastepne_suszenie = False
+    for i, (si, _) in enumerate(windows):
+        b, c = data[si][1], data[si][2]
+        t = round(b, 1) if b is not None else None
+        rh = round(c, 1) if c is not None else None
+        w_strefie = (b is not None and c is not None and 0 < c <= SUSZENIE_RH_MAX
+                     and t_min <= b <= t_max)
+        bc = (t, rh)
+        po_hist, nastepne_suszenie = nastepne_suszenie, False
+        koniec = i == len(windows) - 1 and bc in seen_bc
+        if w_strefie and (po_hist or koniec):
+            suszenie.add(i)
+            if log:
+                print(f"  [SUSZENIE/{'po-histereza' if po_hist else 'postoj na koncu'}] Pomijam "
+                      f"segment T={b} RH={c}  (start: {data[si][0]})")
+        if t is not None and rh is not None:
+            seen_bc.add(bc)
+            if i in suszenie:
+                continue                  # suszenie nie zmienia historii punktow
+            if rh == 0:
+                nastepne_suszenie = True
+            tk = _t_key(t, last_rh_for_t)
+            prev_rh = last_rh_for_t.get(tk)
+            if (tk, rh) in seen_tr and prev_rh is not None and prev_rh > rh:
+                nastepne_suszenie = True
+                if log:
+                    print(f"  [HISTEREZA] T~{tk}: ...-> {prev_rh} -> {rh} (seg {i+1}), "
+                          f"nastepny seg {i+2} jest po-histerezowy")
+            seen_tr.add((tk, rh))
+            last_rh_for_t[tk] = rh
+    return suszenie
+
+
+def _okna_wszystkie_z_pz(data, windows, punkty_pz, idx_t_odcz=5, idx_rh_odcz=6):
+    """
+    Tryb WSZYSTKIE_PUNKTY: kazde okno poza suszeniem idzie do protokolu, z punktem z PZ
+    najblizszym ODCZYTOWI komory (w tolerancji nastawy, bez wylacznosci — powtorzone
+    przejscie 23/60 dostaje ten sam punkt). Okno bez punktu z PZ dostaje wlasna nastawe
+    (T, RH): zaden przyrzad jej nie zamowil, wiec jego odczyty beda w protokole szare.
+    Punkt z PZ, ktory pasuje TYLKO do suszenia, bierze to okno z ostrzezeniem.
+    Zwraca [(okno, punkt)] chronologicznie.
+    """
+    suszenie = _indeksy_suszenia(data, windows, powtorzenie_tylko_na_koncu=True)
+
+    def _pasujace(idx, punkt):
+        si, ei = windows[idx]
+        b, c = data[si][1], data[si][2]
+        t_exp, rh_exp = punkt
+        if b is None or abs(b - t_exp) > TOL_PUNKT_T:
+            return None
+        if rh_exp is not None and (c is None or abs(c - rh_exp) > TOL_PUNKT_RH):
+            return None
+        t_f = _mediana_odczytow(data, si, ei, idx_t_odcz)
+        rh_f = _mediana_odczytow(data, si, ei, idx_rh_odcz)
+        dyst = abs((t_f if t_f is not None else b) - t_exp)
+        if rh_exp is not None:
+            rh_p = rh_f if rh_f is not None else c
+            if rh_p is not None:
+                dyst += abs(rh_p - rh_exp) / 10.0
+        return dyst
+
+    wybrane = {}
+    for idx, (si, _ei) in enumerate(windows):
+        if idx in suszenie:
+            continue
+        oceny = [(d, p) for p in dict.fromkeys(punkty_pz or [])
+                 if (d := _pasujace(idx, p)) is not None]
+        b, c = data[si][1], data[si][2]
+        if oceny:
+            punkt = min(oceny, key=lambda x: x[0])[1]
+            opis = f"punkt z PZ {punkt[0]:g}/{'-' if punkt[1] is None else format(punkt[1], 'g')}"
+        else:
+            punkt = (round(b, 1) if b is not None else None, round(c, 1) if c is not None else None)
+            opis = "spoza PZ — przyrzady z PZ beda tu szare"
+        wybrane[idx] = punkt
+        print(f"  [PUNKT] Segment {idx + 1} (nastawa {b}/{c}, start {data[si][0]}) — {opis}.")
+
+    for punkt in dict.fromkeys(punkty_pz or []):
+        if any(p == punkt for p in wybrane.values()):
+            continue
+        susz = [i for i in suszenie if _pasujace(i, punkt) is not None]
+        etykieta = f"{punkt[0]:g}/{'-' if punkt[1] is None else format(punkt[1], 'g')}"
+        if susz:
+            i = min(susz, key=lambda i: _pasujace(i, punkt))
+            wybrane[i] = punkt
+            print(f"  [PZ] UWAGA: punkt {etykieta} pasuje tylko do segmentu {i + 1}, ktory "
+                  f"wyglada na suszenie — biore go, sprawdz w obserwacji.")
+        else:
+            print(f"  [PZ] Punkt {etykieta}: BRAK pasujacego segmentu w obserwacji "
+                  f"(sprawdz nastawy komory albo tolerancje TOL_PUNKT_*).")
+    return [(windows[i], wybrane[i]) for i in sorted(wybrane)]
+
+
 def _wybierz_okna_wg_pz(data, windows, punkty_pz, idx_t_odcz=5, idx_rh_odcz=6):
     """
     Wybiera z wykrytych okien te, ktore odpowiadaja punktom ZAMOWIONYM w PZ.
@@ -2420,10 +2590,15 @@ def analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=None):
     # Regula „suszenie/powtorzenie" jest wtedy zbedna (a wrecz szkodliwa: gubila punkt
     # powtorzony na histereze, ktory PZ jawnie zamawia).
     if WYBIERAJ_PUNKTY_WG_PZ and punkty_pz:
-        print(f"\n  Wybor punktow wg PZ ({len(punkty_pz)} zamowionych, "
-              f"{len(windows)} segmentow w obserwacji):")
-        filtered = _wybierz_okna_wg_pz(data, windows, punkty_pz,
-                                       idx_t_odcz, idx_rh_odcz)
+        if WSZYSTKIE_PUNKTY:
+            print(f"\n  Wszystkie punkty wsadu ({len(windows)} segmentow w obserwacji, "
+                  f"{len(punkty_pz)} punktow w PZ) — pomijane tylko suszenie:")
+            filtered = _okna_wszystkie_z_pz(data, windows, punkty_pz, idx_t_odcz, idx_rh_odcz)
+        else:
+            print(f"\n  Wybor punktow wg PZ ({len(punkty_pz)} zamowionych, "
+                  f"{len(windows)} segmentow w obserwacji):")
+            filtered = _wybierz_okna_wg_pz(data, windows, punkty_pz,
+                                           idx_t_odcz, idx_rh_odcz)
         print(f"  Do protokolu: {len(filtered)} punktow.")
         segments = []
         found = ostrzezenia = 0
@@ -2440,79 +2615,10 @@ def analyze_and_highlight(ws, rows, file_type='CC', punkty_pz=None):
         _oznacz_numery_punktow(ws, segments, file_type)
         return segments
 
-    # Wykrywanie gisterezy:
-    # Jesli (T, RH) pojawia sie powторnie ORAZ miedzy pierwszym a obecnym wystаpieniem
-    # byl segment z tym samym T ale innym RH → powrót z gisterezy.
-    # Segment NASTEPUJACY po takim powrocie jest zawsze suszeniem lub punktem tylko-temp.
-    # Ta sama temperatura moze sie roznic o maks. ~1 stopien (poprawka czujnika),
-    # dlatego T porownujemy z tolerancja < 1.0 C przy wykrywaniu gisterezy.
-    # Segment C=0 (tylko-temp) po gisterezie NIE jest pomijany — mierzymy temperature.
-    def _t_key(t_val, t_map):
-        """Zwraca klucz z t_map najblizszy t_val (tolerancja < 1.0 C), lub t_val jesli brak."""
-        for k in t_map:
-            if abs(k - t_val) < 1.0:
-                return k
-        return t_val
-
-    last_rh_for_t: dict = {}   # t_key -> ostatnio widziana RH dla tego T
-    seen_tr:       set  = set() # (t_key, RH) widziane co najmniej raz
-
-    post_histereza: set = set()
-    for i, (si, _) in enumerate(windows):
-        b = data[si][1]
-        c = data[si][2]
-        t  = round(b, 1) if b is not None else None
-        rh = round(c, 1) if c is not None else None
-        if t is not None and rh is not None:
-            # Segment tylko-temperatura (RH=0): po nim komora wraca do normy,
-            # nastepny segment jest suszeniem/powrotem — tak samo jak po gisterezie.
-            if rh == 0:
-                if i + 1 < len(windows):
-                    post_histereza.add(i + 1)
-                print(f"  [TYLKO-TEMP] T~{t} RH=0 (seg {i+1}), "
-                      f"nastepny seg {i+2} jest po-suszeniowy")
-
-            tk = _t_key(t, last_rh_for_t)   # kanoniczny klucz T (tolerancja < 1 C)
-            prev_rh = last_rh_for_t.get(tk)
-            if (tk, rh) in seen_tr and prev_rh is not None and prev_rh != rh:
-                # Powrot do (T_group, RH) po segmencie z innym RH → gistereza
-                if i + 1 < len(windows):
-                    post_histereza.add(i + 1)
-                print(f"  [HISTEREZA] T~{tk}: ...-> {prev_rh} -> {rh} (seg {i+1}), "
-                      f"nastepny seg {i+2} jest po-histerezowy")
-            seen_tr.add((tk, rh))
-            last_rh_for_t[tk] = rh
-
-    # Filtrowanie suszenia:
-    # Pomijamy jezeli: T w SUSZENIE_T_ZAKRES, RH w (0, SUSZENIE_RH_MAX]
-    # ORAZ (ta sama para (T,RH) juz wczesniej wystapila LUB segment jest po-histerezowy).
-    t_min, t_max = SUSZENIE_T_ZAKRES
-    seen_bc: set = set()
-    filtered = []
-
-    for idx, (start_idx, end_idx) in enumerate(windows):
-        b = data[start_idx][1]
-        c = data[start_idx][2]
-        bc = (round(b, 1) if b is not None else None,
-              round(c, 1) if c is not None else None)
-
-        is_suszenie = (
-            b is not None and c is not None
-            and c > 0                      # RH=0 = brak sterowania wilgotnoscia, nie suszenie
-            and t_min <= b <= t_max
-            and c <= SUSZENIE_RH_MAX
-            and (bc in seen_bc             # powtorzony segment
-                 or idx in post_histereza) # lub pierwszy po gisterezie
-        )
-
-        if is_suszenie:
-            t0 = data[start_idx][0]
-            reason = 'po-histereza' if idx in post_histereza and bc not in seen_bc else 'powtorzenie'
-            print(f"  [SUSZENIE/{reason}] Pomijam segment T={b} RH={c}  (start: {t0})")
-        else:
-            filtered.append((start_idx, end_idx))
-
-        seen_bc.add(bc)
+    # Suszenie: pierwszy segment po histerezie / po tylko-temperaturze albo powtorzona
+    # para (T, RH) w strefie suszenia — patrz _indeksy_suszenia.
+    suszenie = _indeksy_suszenia(data, windows)
+    filtered = [w for idx, w in enumerate(windows) if idx not in suszenie]
 
     print(f"  Segmentow lacznie: {len(windows)},  po odfiltrowaniu suszenia: {len(filtered)}")
 

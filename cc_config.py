@@ -347,6 +347,13 @@ _OBSERWACJA = [
        poziom=ZAAWANSOWANY, grupa="Wybor punktow z PZ",
        opis="Jeden wsad komory obsluguje czesto kilka zlecen. Gdy wlaczone, do "
             "protokolu trafiaja wylacznie punkty zamowione w PZ."),
+    _U("OBS_WSZYSTKIE_PUNKTY", "Wszystkie punkty wsadu (bez suszenia)", "flaga", True, "obs",
+       poziom=ZAAWANSOWANY, grupa="Wybor punktow z PZ",
+       opis="Do protokolu ida WSZYSTKIE stabilne punkty pliku TXT, takze powtorzone "
+            "przejscia zakresu i punkty spoza PZ — pomijane jest tylko suszenie (punkt "
+            "zaraz po powrocie z histerezy i postoj na koncu pliku). Punkty niezamowione "
+            "dla przyrzadu sa w protokole szare. Wylaczone: po jednym punkcie na kazdy "
+            "punkt z PZ."),
     _U("OBS_TOL_PUNKT_T", "Tolerancja punktu — temperatura", "liczba", 1.5, "obs",
        poziom=ZAAWANSOWANY, grupa="Wybor punktow z PZ", przyrostek=" °C",
        minimum=0.0, maksimum=20.0, krok_wart=0.1,
