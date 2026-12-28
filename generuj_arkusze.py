@@ -2335,6 +2335,48 @@ def _pz_przyrzad_rekordu(rekord):
     return None
 
 
+def dane_przyrzadu_do_swiadectwa(rekord, nr_fab=""):
+    """
+    Wytworca, typ, nr fabryczny i ewidencyjny do swiadectwa -> dict (+ 'roznice' do logu).
+
+    Gdy przyrzad jest w PZ (po nr z nazwy kopii, kol. E albo F Strony 2, takze bez
+    ukosnikow) — dane z PZ, tak jak krok 2 wypelnia Strone 2. Strona 2 bywa wpisywana
+    recznie (przyrzad odczytywany ze zdjec) i mylila sie: zlecenie 264, Dostmann H560 —
+    w protokole wytworca 'GmbH' i nr ewid. 14952 wpisany jako nr fabryczny, a w PZ
+    'typ: H560, nr ewid.: 14952, wytworca: Dostmann electronic GmbH' (bez nr fabr.).
+    Bez przyrzadu w PZ — Strona 2, jak dawniej (pusta kolumna -> PZ nie ma czym uzupelnic).
+    """
+    s2 = {"wytworca": str(rekord.get("B") or "").strip(),
+          "typ": str(rekord.get("D") or "").strip(),
+          "nr_fabr": str(nr_fab or _cell_to_str(rekord.get("E"))).strip(),
+          "nr_ewid": _cell_to_str(rekord.get("F")).strip()}
+    pz = None
+    try:
+        mapa = _pz_mapa_arkusze()
+        for numer in (nr_fab, rekord.get("E"), rekord.get("F")):
+            klucz = pz_dane.normalizuj_serial(_cell_to_str(numer))
+            if klucz and klucz != "-" and klucz in mapa:
+                pz = mapa[klucz]
+                break
+    except Exception:
+        pz = None
+    if pz is None or not (pz.nr_fabr or pz.nr_ewid):
+        return dict(s2, zrodlo="Strona 2", roznice=[])
+    z_pz = {"wytworca": pz.wytworca or s2["wytworca"],
+            "typ": pz_dane.typ_bez_producenta(pz.typ, pz.wytworca) if pz.typ else s2["typ"],
+            "nr_fabr": pz.nr_fabr or "",
+            "nr_ewid": pz.nr_ewid or ""}
+
+    def _rowne(a, b):
+        a, b = str(a or "").strip(), str(b or "").strip()
+        if a in ("", "-") and b in ("", "-"):
+            return True
+        return a.lower() == b.lower()
+    roznice = [(k, s2[k], z_pz[k]) for k in ("wytworca", "typ", "nr_fabr", "nr_ewid")
+               if not _rowne(s2[k], z_pz[k])]
+    return dict(z_pz, zrodlo="PZ", roznice=roznice)
+
+
 def komorki_numeru_ewid(rekord):
     """
     Drugi numer przyrzadu w naglowku arkusza obliczeniowego -> {komorka: wartosc}.
@@ -2529,6 +2571,9 @@ def _formatuj_daty_wzorcowania(daty_raw):
     return ", ".join(czesci)
 
 
+_FRAGMENTY_NR_FABR = (", nr fabr.: [nr_fabr]", ", nr fabr.: [nr_fabr]",
+                      ", nr fabr.: [nr_fabr]", ", nr fabr.:[nr_fabr]",
+                      ", serial number: [nr_fabr]")
 _FRAGMENTY_NR_EWID = (", nr ewid.: [nr_ewid]", ", nr ewid.:\xa0[nr_ewid]",
                       ",\xa0nr ewid.: [nr_ewid]", ", nr ewid.:[nr_ewid]",
                       ", identification number: [nr_ewid]")
@@ -3274,9 +3319,19 @@ def utworz_kopie_word(folder, szablon_word_tylko_temp, szablon_word_z_rh, szablo
         uzytkownik_v = (_pzdev.uzytkownik if _pzdev else "") or ""
         # Blok adresowy ZLECENIODAWCY z PZ (nazwa + ulica + kod/miasto), wieloliniowy.
         zleceniodawca_v = (getattr(_pzdev, "zleceniodawca", "") if _pzdev else "") or ""
-        wytworca_v = str(rekord.get("B") or "") or (_pzdev.wytworca if _pzdev else "")
-        typ_v      = str(rekord.get("D") or "") or (_pzdev.typ if _pzdev else "")
-        nr_ewid_v  = _cell_to_str(rekord.get("F")) or (_pzdev.nr_ewid if _pzdev else "")
+        # Wytworca / typ / numery: z PZ, gdy przyrzad tam jest (Strona 2 bywa wpisywana
+        # recznie z bledami) — patrz dane_przyrzadu_do_swiadectwa.
+        _dane = dane_przyrzadu_do_swiadectwa(rekord, nr_fab)
+        wytworca_v, typ_v, nr_ewid_v = _dane["wytworca"], _dane["typ"], _dane["nr_ewid"]
+        nr_fab_sw = _dane["nr_fabr"]
+        for _pole, _s2, _pz in _dane["roznice"]:
+            print(f"  [Word] '{nowa_nazwa_xlsx}': {_pole} ze Strony 2 '{_s2 or '-'}' -> z PZ "
+                  f"'{_pz or '(brak)'}'.")
+        if _pzdev is None and _dane["zrodlo"] == "PZ":
+            _pzdev = next((p for p in (_pz_mapa_arkusze().get(pz_dane.normalizuj_serial(n))
+                                       for n in (nr_ewid_v, nr_fab_sw) if n) if p), None)
+            uzytkownik_v = (_pzdev.uzytkownik if _pzdev else "") or ""
+            zleceniodawca_v = (getattr(_pzdev, "zleceniodawca", "") if _pzdev else "") or ""
 
         klasa = klasa_wilg_per_kopia[j] if klasa_wilg_per_kopia and j < len(klasa_wilg_per_kopia) else "brak"
         if _przetw:
@@ -3347,15 +3402,19 @@ def utworz_kopie_word(folder, szablon_word_tylko_temp, szablon_word_z_rh, szablo
         if _bez_nr_ewid(nr_ewid_v):
             for fragment in _FRAGMENTY_NR_EWID:
                 _zastap_tekst_w_dok(doc, fragment, "")
+        # Przyrzad bez nr fabrycznego (wg PZ): bez fragmentu ', nr fabr.: [nr_fabr]'.
+        if _bez_nr_ewid(nr_fab_sw):
+            for fragment in _FRAGMENTY_NR_FABR:
+                _zastap_tekst_w_dok(doc, fragment, "")
 
         for placeholder, wartosc in {
             "[data]":             data_str,
             "[nr_sw]":            str(nr_sw),
             "[nr_zl]":            prefiks,          # prefiks z nazwy pliku (przed _LA_TH_)
-            "[nr_fabr]":          nr_fab,
-            "[nr_ewid]":          nr_ewid_v,        # Strona 2 kol. F (lub PZ)
-            "[wytworca]":         wytworca_v,       # Strona 2 kol. B (lub PZ)
-            "[typ]":              typ_v,            # Strona 2 kol. D (lub PZ)
+            "[nr_fabr]":          nr_fab_sw,        # PZ (lub nazwa kopii / Strona 2)
+            "[nr_ewid]":          nr_ewid_v,        # PZ (lub Strona 2 kol. F)
+            "[wytworca]":         wytworca_v,       # PZ (lub Strona 2 kol. B)
+            "[typ]":              typ_v,            # PZ (lub Strona 2 kol. D)
             "[data_wzorcowania]": data_wzorcowania,
             "[użytkownik]":       uzytkownik_v,     # blok adresowy z PZ (tylko szablon uzytkownika)
             "[zleceniodawca]":    zleceniodawca_v,  # blok adresowy ZLECENIODAWCY z PZ
