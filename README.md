@@ -159,14 +159,14 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
 | `generuj_arkusze.py` | 5504 | 170 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
-| `generuj_obserwacje.py` | 5394 | 166 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
+| `generuj_obserwacje.py` | 5406 | 166 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
 | `porownaj_wyniki.py` | 899 | 47 | KROK 6b: porownanie wynikow arkuszy obliczeniowych. |
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1831 | 73 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1184 testów | 68 plików `test_*.py` (unittest) |
+| `testy/` | — | 1189 testów | 69 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1184 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1189 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,11 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 2: zdjęcia punktów — po jednym na każdą z 5 minut** (zlecenie 242/262, punkt 7): aparat robi
+  zdjęcie co minutę na :31, a zdjęcie szukane było do czasu WIERSZA multimetru (z jego sekundami). Dwa
+  wiersze trafiały w to samo zdjęcie, duplikat odpadał — w folderze punktu były 4 zdjęcia (02:21, 22, 24,
+  26) zamiast 5. Teraz celem są pełne minuty punktu (jak przy loggerach): najpierw zdjęcie zrobione w tej
+  minucie, inaczej najbliższe wolne w `OBS_FOTO_TOL`; jedno zdjęcie nie idzie do dwóch minut.
 - **Krok 2: wszystkie punkty wsadu** (`OBS_WSZYSTKIE_PUNKTY`, domyślnie włączone; zlecenie 242/262,
   CC-04, 17–21.12): zakres był przejechany dwa razy (23/10, 30, 60, 84,5, 60 i drugi raz 23/15, 60,
   84,5, 60, potem 10 i 35 °C), a krok 2 brał po JEDNYM segmencie na punkt z PZ — protokół miał 6 z 11

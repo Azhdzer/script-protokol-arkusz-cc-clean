@@ -4711,18 +4711,39 @@ def _indeks_zdjec(folder):
     return idx
 
 
-def _najblizsze_zdjecie(idx, czasy, cel):
-    """Zwraca (czas, sciezka, odchylka) zdjecia najblizszego czasowi `cel`."""
-    poz = bisect.bisect_left(czasy, cel)
-    kandydaci = []
-    if poz > 0:
-        kandydaci.append(idx[poz - 1])
-    if poz < len(idx):
-        kandydaci.append(idx[poz])
-    if not kandydaci:
-        return None
-    dt, sciezka = min(kandydaci, key=lambda x: abs(x[0] - cel))
-    return dt, sciezka, abs(dt - cel)
+def _zdjecia_minut(idx, czasy, cele):
+    """
+    Zdjecie dla kazdej minuty punktu -> [(czas, sciezka, odchylka)] (sciezka None = brak).
+
+    Aparat robi zdjecie co minute, np. na :31. Wiersze multimetru maja swoje sekundy,
+    wiec szukanie najblizszego zdjecia do WIERSZA dawalo dwa razy to samo zdjecie, a
+    duplikat odpadal — punkt 7 zlecenia 242/262 mial 4 zdjecia zamiast 5. Teraz celem
+    jest pelna minuta punktu (_minuty_punktu, jak przy loggerach): najpierw zdjecie
+    zrobione W TEJ minucie, a gdy go brak — najblizsze w FOTO_TOLERANCJA, ktorego nie
+    wziela jeszcze inna minuta.
+    """
+    jedna_min = datetime.timedelta(minutes=1)
+    wynik, uzyte = [], set()
+    for cel in cele:
+        if cel is None:
+            wynik.append((None, None, None))
+            continue
+        lo = bisect.bisect_left(czasy, cel - FOTO_TOLERANCJA - jedna_min)
+        hi = bisect.bisect_right(czasy, cel + FOTO_TOLERANCJA + jedna_min)
+        wolne = [(dt, sc) for dt, sc in idx[lo:hi] if sc not in uzyte]
+        m0 = cel.replace(second=0, microsecond=0)
+        w_minucie = [(dt, sc) for dt, sc in wolne if m0 <= dt < m0 + jedna_min]
+        if w_minucie:
+            dt, sc = w_minucie[0]
+        else:
+            blisko = [(dt, sc) for dt, sc in wolne if abs(dt - cel) <= FOTO_TOLERANCJA]
+            if not blisko:
+                wynik.append((None, None, None))
+                continue
+            dt, sc = min(blisko, key=lambda x: abs(x[0] - cel))
+        uzyte.add(sc)
+        wynik.append((dt, sc, abs(dt - cel)))
+    return wynik
 
 
 def _nazwa_folderu_punktu(nr, row_first):
@@ -4768,20 +4789,11 @@ def kopiuj_foto_punktow(rep_groups, rows):
         pod = os.path.join(FOTO_FOLDER, _nazwa_folderu_punktu(nr, row_first))
         skopiowane = set()
         braki = 0
-        for i in rep_idx:
-            cel = _s_to_dt(rows[i][0])
-            if cel is None:
-                continue
-            trafienie = _najblizsze_zdjecie(idx, czasy, cel)
-            if trafienie is None:
+        cele = _minuty_punktu([_s_to_dt(rows[i][0]) for i in rep_idx])
+        for _dt, sciezka, odchylka in _zdjecia_minut(idx, czasy, cele):
+            if sciezka is None:
                 braki += 1
                 continue
-            _dt, sciezka, odchylka = trafienie
-            if odchylka > FOTO_TOLERANCJA:
-                braki += 1
-                continue
-            if sciezka in skopiowane:
-                continue            # dwa wiersze trafily w to samo zdjecie
             os.makedirs(pod, exist_ok=True)
             try:
                 shutil.copy2(sciezka, os.path.join(pod, os.path.basename(sciezka)))
