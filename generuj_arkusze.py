@@ -688,6 +688,49 @@ def _oblicz_warunki_srodowiskowe(app, wb, dane_zakladek, nr_pom, model, _cache_f
     return _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb)
 
 
+_WIERSZY_DANYCH_SROD = 103          # wiersze na pary (T, RH) w 'Srodowiskowe'
+_ZAKRES_SZUKANIA_UKLADU = 400
+# Uklad 'Srodowiskowe' sprzed 16.12.2026 — zapas, gdy etykiet nie da sie znalezc.
+UKLAD_SROD_DAWNY = {"wiersz_danych": 115, "pom": "G116", "model": "G117",
+                    "t_min": "L137", "t_max": "N137", "rh_min": "L138", "rh_max": "N138",
+                    "z_etykiet": False}
+
+
+def uklad_srodowiskowe(wartosci):
+    """
+    Adresy komorek arkusza 'Srodowiskowe' (Wzory.xls) znalezione po ETYKIETACH.
+
+    Wzory.xls z 16.12.2026 przesunal caly blok o 18 wierszy (nowe przyrzady wyzej):
+    dane od B133 (bylo B115), pomieszczenie G134 (G116), wyniki L155/N155 (L137/N137) —
+    stale adresy wpisywaly T/H w scalona komorke i swiadectwa dostawaly '(— ÷ —)'.
+    `wartosci` — wiersze A1:P.. (lista list). Szukane: 'DANE Z POMIAROW' (kolumna B;
+    dane od wiersza pod '°C'), 'POMIESZCZENIE:' i 'POMIARY:' (F -> wartosc w G),
+    'Temperatura otoczenia' i 'Wilgotnosc' (G -> min w L, max w N).
+    Brak ktorejkolwiek etykiety -> UKLAD_SROD_DAWNY.
+    """
+    def tekst(v):
+        return str(v or "").strip().lower()
+
+    wiersze = [list(w) if isinstance(w, (list, tuple)) else [w] for w in (wartosci or [])]
+
+    def komorka(r, c):
+        return wiersze[r][c] if r < len(wiersze) and c < len(wiersze[r]) else None
+
+    def znajdz(kol, poczatek, od=0):
+        return next((r for r in range(od, len(wiersze)) if tekst(komorka(r, kol)).startswith(poczatek)), None)
+
+    dane = znajdz(1, "dane z pomiar")
+    st = znajdz(1, "°c", dane) if dane is not None else None
+    pom, mod = znajdz(5, "pomieszczenie"), znajdz(5, "pomiary")
+    t_ot = znajdz(6, "temperatura otocz", dane or 0)
+    rh = znajdz(6, "wilgotno", t_ot) if t_ot is not None else None
+    if None in (st, pom, mod, t_ot, rh):
+        return dict(UKLAD_SROD_DAWNY)
+    return {"wiersz_danych": st + 2, "pom": f"G{pom + 1}", "model": f"G{mod + 1}",
+            "t_min": f"L{t_ot + 1}", "t_max": f"N{t_ot + 1}",
+            "rh_min": f"L{rh + 1}", "rh_max": f"N{rh + 1}", "z_etykiet": True}
+
+
 def _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb=None):
     """
     Zakresy warunkow srodowiskowych z par (T, RH) przez Wzory.xls (otwarty w `app`).
@@ -710,33 +753,54 @@ def _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb=None):
         print("    [UWAGA] Brak arkusza 'Srodowiskowe' w Wzory.xls.")
         return None
 
+    # Wzory.xls z 16.12.2026 ma arkusz 'Srodowiskowe' CHRONIONY — wpis T/H konczyl sie
+    # 'Komorka ... jest w arkuszu chronionym' i swiadectwa dostawaly '(— ÷ —)'. Ochrone
+    # zdejmujemy tylko na czas obliczen, w naszej instancji Excela; Wzory.xls nie jest
+    # zapisywany (plik tylko do odczytu), a ochrona wraca w finally.
+    chroniony = False
+    try:
+        chroniony = bool(ws_env.api.ProtectContents)
+        if chroniony:
+            ws_env.api.Unprotect()
+    except Exception as e:
+        print(f"    [UWAGA] Arkusz 'Srodowiskowe' w Wzory.xls jest chroniony HASLEM — nie da sie "
+              f"policzyc warunkow srodowiskowych ({e}). Popros o wersje bez hasla.")
+        return None
+
+    u = uklad_srodowiskowe(ws_env.range(f"A1:P{_ZAKRES_SZUKANIA_UKLADU}").value)
+    if u["z_etykiet"]:
+        print(f"    [Srodowisko] Wzory.xls: dane od B{u['wiersz_danych']}, pomieszczenie "
+              f"{u['pom']}, wyniki {u['t_min']}..{u['rh_max']}.")
+    zakres_b = f"B{u['wiersz_danych']}:B{u['wiersz_danych'] + _WIERSZY_DANYCH_SROD - 1}"
+    zakres_c = zakres_b.replace("B", "C")
+
     # Save originals to revert after calculation
-    g116_orig = ws_env.range("G116").value
-    g117_orig = ws_env.range("G117").value
-    b_orig = ws_env.range("B115:B217").value
-    c_orig = ws_env.range("C115:C217").value
+    g116_orig = ws_env.range(u["pom"]).value
+    g117_orig = ws_env.range(u["model"]).value
+    b_orig = ws_env.range(zakres_b).value
+    c_orig = ws_env.range(zakres_c).value
 
     zakresy = None
     try:
-        ws_env.range("G116").value = nr_pom
-        ws_env.range("G117").value = model
-        ws_env.range("B115:B217").clear_contents()
-        ws_env.range("C115:C217").clear_contents()
+        ws_env.range(u["pom"]).value = nr_pom
+        ws_env.range(u["model"]).value = model
+        ws_env.range(zakres_b).clear_contents()
+        ws_env.range(zakres_c).clear_contents()
         dane_th_valid = [(t, h) for t, h in dane_th if t is not None]
-        for i, (temp, hum) in enumerate(dane_th_valid[:103]):
-            ws_env.range(f"B{115 + i}").value = temp
+        for i, (temp, hum) in enumerate(dane_th_valid[:_WIERSZY_DANYCH_SROD]):
+            ws_env.range(f"B{u['wiersz_danych'] + i}").value = temp
             if hum is not None:
-                ws_env.range(f"C{115 + i}").value = hum
+                ws_env.range(f"C{u['wiersz_danych'] + i}").value = hum
         app.api.DisplayAlerts = False
         app.api.AskToUpdateLinks = False
         app.api.EnableEvents = False
         for _ws in (wb or wzory_wb).sheets:
             _ws.api.Calculate()
         app.api.EnableEvents = True
-        temp_min = ws_env.range("L137").value
-        temp_max = ws_env.range("N137").value
-        wilg_min = ws_env.range("L138").value
-        wilg_max = ws_env.range("N138").value
+        temp_min = ws_env.range(u["t_min"]).value
+        temp_max = ws_env.range(u["t_max"]).value
+        wilg_min = ws_env.range(u["rh_min"]).value
+        wilg_max = ws_env.range(u["rh_max"]).value
         zakresy = {
             "temp_min": temp_min,
             "temp_max": temp_max,
@@ -747,16 +811,21 @@ def _zakresy_z_wzorow(app, dane_th, nr_pom, model, wb=None):
         print(f"    [UWAGA] Blad obliczen srodowiskowych: {e}")
     finally:
         try:
-            ws_env.range("G116").value = g116_orig
-            ws_env.range("G117").value = g117_orig
-            ws_env.range("B115:B217").clear_contents()
-            ws_env.range("C115:C217").clear_contents()
+            ws_env.range(u["pom"]).value = g116_orig
+            ws_env.range(u["model"]).value = g117_orig
+            ws_env.range(zakres_b).clear_contents()
+            ws_env.range(zakres_c).clear_contents()
             if b_orig:
-                ws_env.range("B115:B217").value = b_orig
+                ws_env.range(zakres_b).value = b_orig
             if c_orig:
-                ws_env.range("C115:C217").value = c_orig
+                ws_env.range(zakres_c).value = c_orig
         except Exception:
             pass
+        if chroniony:
+            try:
+                ws_env.api.Protect()
+            except Exception:
+                pass
 
     return zakresy
 

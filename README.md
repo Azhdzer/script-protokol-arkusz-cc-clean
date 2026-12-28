@@ -158,7 +158,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `cc_widgets.py` | 1391 | 79 | elementy interfejsu panelu (app_gui.py). |
 | `cc_widok.py` | 145 | 4 | jedno miejsce, w ktorym ustalamy WYGLAD OKNA gotowego pliku .xlsx. |
 | `cc_wykresy.py` | 305 | 16 | mini-wykresy punktow pomiarowych w arkuszu obserwacji (krok 2). |
-| `generuj_arkusze.py` | 5504 | 170 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
+| `generuj_arkusze.py` | 5573 | 174 | Automatyczne tworzenie kopii arkuszy obliczeniowych na podstawie pliku protokołu. |
 | `generuj_obserwacje.py` | 5406 | 166 | Tworzy arkusz obserwacji CC na podstawie pliku TXT z danymi pomiarowymi. |
 | `generuj_porownanie.py` | 557 | 19 | KROK 6: arkusze obliczeniowe porownawcze. |
 | `generuj_swiadectwa.py` | 449 | 20 | krok 5: swiadectwa Word z GOTOWYCH arkuszy obliczeniowych. |
@@ -166,7 +166,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1831 | 73 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1189 testów | 69 plików `test_*.py` (unittest) |
+| `testy/` | — | 1193 testów | 70 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1189 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1193 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,12 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Kroki 3 i 5: warunki środowiskowe z nowego Wzory.xls** (wersja z 16.12.2026): arkusz „Środowiskowe”
+  jest chroniony, a blok obliczeń przesunięty o 18 wierszy (dane od B133 zamiast B115, pomieszczenie
+  G134, wyniki L155/N155 i L156/N156). Stałe adresy kończyły się błędem i świadectwa dostawały
+  „Temperatura otoczenia: (— ÷ —) °C”. Ochrona zdejmowana tylko na czas obliczeń (Wzory.xls nie jest
+  zapisywany), a adresy szukane po etykietach („DANE Z POMIARÓW”, „POMIESZCZENIE:”, „POMIARY:”,
+  „Temperatura otoczenia”, „Wilgotność”); bez etykiet — dawne adresy.
 - **Krok 2: zdjęcia punktów — po jednym na każdą z 5 minut** (zlecenie 242/262, punkt 7): aparat robi
   zdjęcie co minutę na :31, a zdjęcie szukane było do czasu WIERSZA multimetru (z jego sekundami). Dwa
   wiersze trafiały w to samo zdjęcie, duplikat odpadał — w folderze punktu były 4 zdjęcia (02:21, 22, 24,
