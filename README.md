@@ -148,7 +148,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 <!-- AUTO:moduly_md -->
 | Plik | Linie | Funkcje | Rola |
 |---|---:|---:|---|
-| `analizuj_excele.py` | 2026 | 60 | Universal Excel/CSV parser for temperature & humidity data loggers. |
+| `analizuj_excele.py` | 2067 | 61 | Universal Excel/CSV parser for temperature & humidity data loggers. |
 | `app_entry.py` | 104 | 3 | punkt wejscia zamrozonej aplikacji (PyInstaller, jeden .exe). |
 | `app_gui.py` | 1442 | 64 | panel sterujacy calym obiegiem wzorcowania (PySide6). |
 | `cc_config.py` | 835 | 16 | jedno zrodlo prawdy o ustawieniach calego obiegu. |
@@ -166,7 +166,7 @@ Rozdzielczość K/L: z Zestawienia (producent+typ), a gdy brak — z wahania cyf
 | `protokol_z_obserwacji.py` | 25 | 1 | KROK 2b: protokol z poprawionej obserwacji. |
 | `pz_dane.py` | 1831 | 73 | wspolny modul do wczytywania danych przyrzadow z: |
 | `wypelnij_warunki.py` | 177 | 4 | krok 4: warunki srodowiskowe w protokole. |
-| `testy/` | — | 1198 testów | 71 plików `test_*.py` (unittest) |
+| `testy/` | — | 1202 testów | 72 plików `test_*.py` (unittest) |
 <!-- /AUTO:moduly_md -->
 
 ## 📥 Obsługiwane formaty loggerów (`analizuj_excele.py`)
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # -> dist\ProtokolCC.exe
 $env:CC_TESTY_SZYBKIE=1; .venv\Scripts\python.exe -m unittest discover -s testy -t testy
 ```
 
-**1198 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
+**1202 testów** na czystym `unittest` (bez dodatkowych zależności), w tym pełny
 obieg 1 → 2 → 3 na prawdziwym pomiarze 188. Wszystko dzieje się w
 `testy/_piaskownica/` — testy nie dotykają plików projektu. Szczegóły:
 [`testy/README.md`](testy/README.md).
@@ -297,6 +297,12 @@ oraz `test_obieg.py::test_3_pasek_zakladek_widoczny_w_kazdym_pliku`.
 
 ## 🆕 Ostatnie usprawnienia
 
+- **Krok 1: Comet Multilogger — każda sonda do osobnego pliku** (zlecenie 269): eksport COMET Vision
+  (arkusz `Measured_Values`) ma trzy sondy w jednej tabeli ze wspólną kolumną czasu, numer sondy na
+  początku nagłówka kanału (`24830439 RH %`, `24830439 T °C`). Krok 1 robił z tego jeden plik
+  (pierwsze kolumny T i RH) nazwany numerem loggera. Teraz kanały są grupowane po numerze sondy
+  i każda sonda dostaje własny plik wyników nazwany swoim numerem — tak jak w PZ
+  (`kanaly_wg_numerow_przyrzadow`, test `test_multilogger_sondy.py`).
 - **Kroki 3 i 5: dane przyrządu w świadectwie z PZ** (zlecenie 264, Dostmann H560 odczytywany ze zdjęć):
   Strona 2 wpisana ręcznie miała wytwórcę „GmbH” i nr ewid. 14952 jako nr fabryczny, a świadectwo brało
   dane ze Strony 2 (PZ tylko do pustych pól). Teraz, gdy przyrząd jest w PZ (po numerze z nazwy kopii,

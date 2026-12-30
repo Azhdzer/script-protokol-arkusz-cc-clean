@@ -1197,6 +1197,38 @@ def bloki_przyrzadow_obok_siebie(kolumny):
     return bloki if len(bloki) >= 2 else []
 
 
+_RE_NUMER_W_KANALE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9/_.:-]{3,})\s+(.+?)\s*$')
+
+
+def kanaly_wg_numerow_przyrzadow(kolumny):
+    """
+    Kilka sond w JEDNEJ tabeli ze wspolna kolumna czasu, numer sondy na poczatku
+    naglowka kanalu — Comet Multilogger (COMET Vision, arkusz 'Measured_Values'):
+
+        Data i czas | 24830439 RH % | 24830441 RH % | ... | 24830439 T °C | ...
+
+    Zwraca {numer: [kolumny tej sondy]} (kolejnosc jak w pliku) albo {} gdy w tabeli
+    jest jeden przyrzad. Kazda sonda musi miec kanal temperatury.
+    """
+    grupy = {}
+    for k in kolumny:
+        nazwa = str(k)
+        if TIME_KW.search(nazwa):
+            continue
+        m = _RE_NUMER_W_KANALE.match(nazwa)
+        if not m or not any(ch.isdigit() for ch in m.group(1)):
+            continue
+        reszta = m.group(2)
+        if TEMP_KW.search(reszta) or HUM_KW.search(reszta) or re.match(r'T\b', reszta):
+            grupy.setdefault(m.group(1), []).append(k)
+    if len(grupy) < 2:
+        return {}
+    for numer, kol in grupy.items():
+        if not any(TEMP_KW.search(_RE_NUMER_W_KANALE.match(str(c)).group(2)) for c in kol):
+            return {}
+    return grupy
+
+
 def _litera_kolumny(i):
     """0 -> 'A', 25 -> 'Z', 26 -> 'AA' (do komunikatow w logu)."""
     litery = ''
@@ -1375,6 +1407,15 @@ def parse_excel_inspect(filepath, output_dir):
                               f"{_litera_kolumny(ost)}")
                         _zapisz_tabele_przyrzadu(czesc, _id_dev, filepath, output_dir,
                                                  f"{tag}_{nr}", sheet)
+                    continue
+                sondy = kanaly_wg_numerow_przyrzadow(df.columns)
+                if sondy:
+                    t_kol = find_cols(df.columns, TIME_KW)
+                    print(f"      → {len(sondy)} sondy w jednej tabeli (numer w naglowku "
+                          f"kanalu): {', '.join(sondy)} — kazda do osobnego pliku")
+                    for numer, kol in sondy.items():
+                        _zapisz_tabele_przyrzadu(df[t_kol + kol], numer, filepath,
+                                                 output_dir, f"{tag}_{numer}", sheet)
                     continue
                 # Gdy w naglowku arkusza jest numer przyrzadu (np. adres MAC loggera
                 # Efento), nazywamy nim plik wynikowy — tak jak dla innych loggerow.
